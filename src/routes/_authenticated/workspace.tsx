@@ -30,7 +30,7 @@ async function loadWorkspace() {
   ]);
   const err = p.error ?? m.error ?? a.error ?? c.error;
   if (err) throw err;
-  return { projects: p.data, milestones: m.data, days: a.data.map((d) => d.day), certificates: c.data };
+  return { projects: p.data ?? [], milestones: m.data ?? [], days: (a.data ?? []).map((d) => d.day), certificates: c.data ?? [] };
 }
 
 function Workspace() {
