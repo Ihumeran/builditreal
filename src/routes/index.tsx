@@ -70,9 +70,9 @@ function Index() {
             <Link to="/playground" className="inline-flex items-center gap-2 bg-signal px-6 py-3 font-semibold text-signal-foreground hover:opacity-90">
               Try the AI Playground <ArrowRight className="size-4" />
             </Link>
-            <a href="#atlas" className="inline-flex items-center border border-foreground px-6 py-3 font-semibold hover:bg-foreground hover:text-background">
+            <Link to="/problems" className="inline-flex items-center border border-foreground px-6 py-3 font-semibold hover:bg-foreground hover:text-background">
               Explore problems
-            </a>
+            </Link>
           </div>
           <p className="mt-6 font-mono text-xs text-muted-foreground">7-day trial · 120 credits · no card for free AIs</p>
         </div>
@@ -80,7 +80,10 @@ function Index() {
 
       <section id="atlas" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20">
         <p className="font-mono text-xs uppercase tracking-widest text-signal">Challenge Atlas</p>
-        <h2 className="mt-2 text-3xl font-bold md:text-4xl">Problems of the World</h2>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="mt-2 text-3xl font-bold md:text-4xl">Problems of the World</h2>
+          <Link to="/problems" className="font-semibold text-signal hover:underline">See the full library →</Link>
+        </div>
         <div className="mt-10 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
           {problems.map((p) => (
             <article key={p.title} className="bg-card p-6 transition-colors hover:bg-accent">

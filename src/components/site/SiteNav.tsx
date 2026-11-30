@@ -6,6 +6,8 @@ import { Menu, X } from "lucide-react";
 
 const links = [
   { to: "/", label: "Home" },
+  { to: "/problems", label: "Problems" },
+  { to: "/hackathons", label: "Hackathons" },
   { to: "/playground", label: "AI Playground" },
   { to: "/pricing", label: "Pricing" },
   { to: "/workspace", label: "My Workspace" },

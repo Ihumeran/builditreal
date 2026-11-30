@@ -64,6 +64,45 @@ export type Database = {
           },
         ]
       }
+      hackathons: {
+        Row: {
+          created_at: string
+          ends_on: string
+          format: string
+          id: string
+          name: string
+          organizer: string
+          prize: string
+          starts_on: string | null
+          tags: string[]
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          ends_on: string
+          format?: string
+          id?: string
+          name: string
+          organizer: string
+          prize?: string
+          starts_on?: string | null
+          tags?: string[]
+          url: string
+        }
+        Update: {
+          created_at?: string
+          ends_on?: string
+          format?: string
+          id?: string
+          name?: string
+          organizer?: string
+          prize?: string
+          starts_on?: string | null
+          tags?: string[]
+          url?: string
+        }
+        Relationships: []
+      }
       milestones: {
         Row: {
           created_at: string
@@ -104,6 +143,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      problems: {
+        Row: {
+          category: string
+          created_at: string
+          difficulty: string
+          id: string
+          region: string
+          summary: string
+          title: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          difficulty?: string
+          id?: string
+          region?: string
+          summary: string
+          title: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          difficulty?: string
+          id?: string
+          region?: string
+          summary?: string
+          title?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {

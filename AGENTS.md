@@ -34,3 +34,4 @@ use the editor.
 - Heavy compute features (3D/CAD, video, sim, embedded, patent/judge) are display-only "Monthly Drop" cards — keep Launch Day API costs low.
 - Referral rule lives in src/lib/credits.ts (10 credits per 4 verified invites), tested in src/test/credits.test.ts.
 - Display names live in public.profiles (auto-created by an auth.users trigger); certificates snapshot recipient_name at issue time so later renames don't rewrite issued certificates.
+- Problems and hackathons are public read-only tables (no app writes); hackathons page hides events whose end date has passed.

@@ -11,6 +11,8 @@ export function SiteFooter() {
         <div className="flex flex-col gap-2 text-sm">
           <p className="font-mono text-xs uppercase opacity-60">Explore</p>
           <Link to="/" className="hover:text-signal">Home</Link>
+          <Link to="/problems" className="hover:text-signal">Problems Library</Link>
+          <Link to="/hackathons" className="hover:text-signal">Hackathons</Link>
           <Link to="/playground" className="hover:text-signal">AI Playground</Link>
           <Link to="/pricing" className="hover:text-signal">Pricing & credits</Link>
         </div>
