@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { Award, Flame, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { AI_TOOLS, AI_TOOL_IDS, type AiToolId } from "../lib/ai-tools";
 import { runAiTool } from "../lib/ai.functions";
 
@@ -20,7 +20,6 @@ export const Route = createFileRoute("/playground")({
   component: Playground,
 });
 
-const milestones = ["Pick a problem", "Research it", "Write the spec", "Build v1", "Demo day"];
 
 function Playground() {
   const [tool, setTool] = useState<AiToolId>("idea");
@@ -67,46 +66,22 @@ function Playground() {
             </button>
           </form>
           {m.isError && <p className="mt-4 text-sm text-destructive">Something went wrong. Please try again.</p>}
-          {m.data && (
+          {m.data && "error" in m.data && <p className="mt-4 text-sm text-destructive">{m.data.error}</p>}
+          {m.data && "text" in m.data && (
             <div className="mt-6 border-t border-border pt-4">
-              <p className="mb-2 font-mono text-[11px] uppercase text-muted-foreground">
-                {m.data.source === "ai" ? "AI response" : "Demo response (AI offline)"}
-              </p>
+              <p className="mb-2 font-mono text-[11px] uppercase text-muted-foreground">AI response</p>
               <div className="whitespace-pre-wrap text-sm leading-relaxed">{m.data.text.replace(/\*\*/g, "").replace(/^#+\s*/gm, "")}</div>
             </div>
           )}
         </div>
       </div>
 
-      <section className="mt-16 grid gap-6 lg:grid-cols-3">
-        <div className="border border-border bg-card p-6 lg:col-span-2">
-          <h2 className="text-xl font-bold">Project Workspace</h2>
-          <p className="text-sm text-muted-foreground">Solar night-study lamp · Energy</p>
-          <ol className="mt-6 space-y-3">
-            {milestones.map((s, i) => (
-              <li key={s} className="flex items-center gap-3 text-sm">
-                <span className={`grid size-6 place-items-center font-mono text-xs ${i < 2 ? "bg-signal text-signal-foreground" : "border border-border"}`}>{i + 1}</span>
-                <span className={i < 2 ? "line-through opacity-60" : ""}>{s}</span>
-              </li>
-            ))}
-          </ol>
+      <section className="mt-16 flex flex-col items-start gap-4 border-2 border-ink bg-accent p-8 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-xl font-bold">Turn ideas into a tracked project</h2>
+          <p className="text-sm text-muted-foreground">Save milestones, build a daily streak and earn certificates in your workspace.</p>
         </div>
-        <div className="space-y-6">
-          <div className="border border-border bg-card p-6">
-            <Flame className="size-6 text-signal" />
-            <p className="mt-2 text-3xl font-bold">12-day streak</p>
-            <div className="mt-3 flex gap-1">
-              {Array.from({ length: 14 }, (_, i) => (
-                <span key={i} className={`h-6 flex-1 ${i < 12 ? "bg-signal" : "bg-muted"}`} />
-              ))}
-            </div>
-          </div>
-          <div className="border-2 border-ink bg-accent p-6">
-            <Award className="size-6" />
-            <p className="mt-2 font-bold">Certificate preview</p>
-            <p className="text-sm text-muted-foreground">Unlocks after Demo day — verified builder credential.</p>
-          </div>
-        </div>
+        <Link to="/workspace" className="shrink-0 bg-ink px-5 py-2 font-semibold text-ink-foreground hover:bg-signal">Open my workspace</Link>
       </section>
     </div>
   );

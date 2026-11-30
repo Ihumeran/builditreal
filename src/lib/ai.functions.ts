@@ -1,16 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { AI_TOOL_IDS } from "./ai-tools";
-import { SYSTEM_PROMPTS, fallbackResponse } from "./ai.server";
+import { SYSTEM_PROMPTS, friendlyAiError } from "./ai.server";
 
 export const runAiTool = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({ tool: z.enum(AI_TOOL_IDS), input: z.string().min(1).max(4000) }).parse(d),
   )
-  .handler(async ({ data }): Promise<{ text: string; source: "ai" | "fallback" }> => {
-    if (!process.env["LOVABLE_API_KEY"]) {
-      return { text: fallbackResponse(data.tool, data.input), source: "fallback" };
-    }
+  .handler(async ({ data }): Promise<{ text: string } | { error: string }> => {
     try {
       const { streamResponse } = await import("@lovable.dev/ai-gateway");
       const stream = await streamResponse({
@@ -23,9 +20,9 @@ export const runAiTool = createServerFn({ method: "POST" })
         if (ev.type === "response.output_text.delta") text += ev.delta;
       }
       if (!text.trim()) throw new Error("empty response");
-      return { text, source: "ai" };
+      return { text };
     } catch (err) {
-      console.error("AI tool failed, using fallback", err);
-      return { text: fallbackResponse(data.tool, data.input), source: "fallback" };
+      console.error("AI tool failed", err);
+      return { error: friendlyAiError(err) };
     }
   });

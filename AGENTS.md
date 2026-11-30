@@ -29,6 +29,7 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- AI tools run via `runAiTool` server fn (src/lib/ai.functions.ts) with deterministic fallbacks in ai.server.ts — the demo must never hang if the gateway fails.
+- AI tools run live via `runAiTool` server fn (src/lib/ai.functions.ts); no canned fallbacks (user asked for live AI). Failures return a friendly `{ error }` so the UI never hangs.
+- Workspace data (projects, milestones, activity_days, certificates) is per-user with RLS; streak days and certificates are written only by DB triggers on milestone completion, so clients cannot forge them. Streak math: src/lib/streak.ts (tested).
 - Heavy compute features (3D/CAD, video, sim, embedded, patent/judge) are display-only "Monthly Drop" cards — keep Launch Day API costs low.
 - Referral rule lives in src/lib/credits.ts (10 credits per 4 verified invites), tested in src/test/credits.test.ts.
