@@ -26,6 +26,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -35,7 +36,7 @@ function AuthPage() {
     setBusy(true);
     setMsg(null);
     if (mode === "up") {
-      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { display_name: name.trim() } } });
       setMsg(error ? error.message : "Check your email to confirm your account, then sign in.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -67,6 +68,11 @@ function AuthPage() {
         </div>
         <p className="my-4 text-center font-mono text-xs text-muted-foreground">or</p>
         <form onSubmit={submit} className="space-y-3">
+          {mode === "up" && (
+            <label className="block text-sm">Display name
+              <input required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full border border-input bg-background p-2" />
+            </label>
+          )}
           <label className="block text-sm">Email
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full border border-input bg-background p-2" />
           </label>

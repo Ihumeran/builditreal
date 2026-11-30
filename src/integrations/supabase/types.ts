@@ -35,6 +35,7 @@ export type Database = {
           issued_at: string
           project_id: string
           project_title: string
+          recipient_name: string
           user_id: string
         }
         Insert: {
@@ -42,6 +43,7 @@ export type Database = {
           issued_at?: string
           project_id: string
           project_title: string
+          recipient_name?: string
           user_id: string
         }
         Update: {
@@ -49,6 +51,7 @@ export type Database = {
           issued_at?: string
           project_id?: string
           project_title?: string
+          recipient_name?: string
           user_id?: string
         }
         Relationships: [
@@ -101,6 +104,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      profiles: {
+        Row: {
+          display_name: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          display_name?: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          display_name?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       projects: {
         Row: {

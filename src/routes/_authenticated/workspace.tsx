@@ -22,15 +22,17 @@ export const Route = createFileRoute("/_authenticated/workspace")({
 const DEFAULT_STEPS = ["Pick a problem", "Research it", "Write the spec", "Build v1", "Demo day"];
 
 async function loadWorkspace() {
-  const [p, m, a, c] = await Promise.all([
+  const { data: auth } = await supabase.auth.getUser();
+  const [p, m, a, c, pr] = await Promise.all([
     supabase.from("projects").select("*").order("created_at"),
     supabase.from("milestones").select("*").order("position"),
     supabase.from("activity_days").select("day"),
     supabase.from("certificates").select("*").order("issued_at", { ascending: false }),
+    supabase.from("profiles").select("display_name").eq("id", auth.user?.id ?? "").maybeSingle(),
   ]);
-  const err = p.error ?? m.error ?? a.error ?? c.error;
+  const err = p.error ?? m.error ?? a.error ?? c.error ?? pr.error;
   if (err) throw err;
-  return { projects: p.data ?? [], milestones: m.data ?? [], days: (a.data ?? []).map((d) => d.day), certificates: c.data ?? [] };
+  return { projects: p.data ?? [], milestones: m.data ?? [], days: (a.data ?? []).map((d) => d.day), certificates: c.data ?? [], userId: auth.user?.id ?? "", displayName: pr.data?.display_name ?? "" };
 }
 
 function Workspace() {
@@ -56,6 +58,14 @@ function Workspace() {
     },
     onSuccess: refresh,
   });
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const saveName = useMutation({
+    mutationFn: async ({ id, name }: { id: string; name: string }) => {
+      const { error } = await supabase.from("profiles").upsert({ id, display_name: name, updated_at: new Date().toISOString() });
+      if (error) throw error;
+    },
+    onSuccess: () => { setNameDraft(null); refresh(); },
+  });
   const remove = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("projects").delete().eq("id", id);
@@ -66,7 +76,8 @@ function Workspace() {
 
   if (q.isPending) return <p className="mx-auto max-w-6xl px-4 py-12 text-muted-foreground">Loading your workspace…</p>;
   if (q.isError) return <p className="mx-auto max-w-6xl px-4 py-12 text-destructive">Couldn't load your workspace. Please refresh.</p>;
-  const { projects, milestones, days, certificates } = q.data;
+  const { projects, milestones, days, certificates, userId, displayName } = q.data;
+  const nameValue = nameDraft ?? displayName;
   const today = new Date().toISOString().slice(0, 10);
   const streak = currentStreak(days, today);
   const daySet = new Set(days);
@@ -112,6 +123,18 @@ function Workspace() {
           })}
         </div>
         <div className="space-y-6">
+          <form
+            onSubmit={(e) => { e.preventDefault(); const n = nameValue.trim(); if (n) saveName.mutate({ id: userId, name: n }); }}
+            className="border border-border bg-card p-6"
+          >
+            <label htmlFor="display-name" className="font-bold">Display name</label>
+            <p className="text-xs text-muted-foreground">Shown on your certificates.</p>
+            <div className="mt-3 flex gap-2">
+              <input id="display-name" maxLength={80} value={nameValue} onChange={(e) => setNameDraft(e.target.value)} className="min-w-0 flex-1 border border-input bg-background p-2 text-sm" />
+              <button disabled={saveName.isPending || nameDraft === null || !nameValue.trim()} className="shrink-0 bg-ink px-3 text-sm font-semibold text-ink-foreground disabled:opacity-50">Save</button>
+            </div>
+            {saveName.isError && <p className="mt-2 text-xs text-destructive">Couldn't save. Try again.</p>}
+          </form>
           <div className="border border-border bg-card p-6">
             <Flame className="size-6 text-signal" />
             <p className="mt-2 text-3xl font-bold" data-testid="streak">{streak}-day streak</p>
@@ -129,6 +152,8 @@ function Workspace() {
               <ul className="mt-3 space-y-2">
                 {certificates.map((c) => (
                   <li key={c.id} className="border border-ink bg-card p-3 text-sm">
+                    <p className="font-mono text-[10px] uppercase text-muted-foreground">Awarded to</p>
+                    <p className="font-bold">{c.recipient_name || displayName || "Builder"}</p>
                     <p className="font-semibold">{c.project_title}</p>
                     <p className="font-mono text-xs text-muted-foreground">Verified builder · {new Date(c.issued_at).toLocaleDateString()}</p>
                   </li>

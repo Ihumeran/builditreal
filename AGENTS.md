@@ -33,3 +33,4 @@ use the editor.
 - Workspace data (projects, milestones, activity_days, certificates) is per-user with RLS; streak days and certificates are written only by DB triggers on milestone completion, so clients cannot forge them. Streak math: src/lib/streak.ts (tested).
 - Heavy compute features (3D/CAD, video, sim, embedded, patent/judge) are display-only "Monthly Drop" cards — keep Launch Day API costs low.
 - Referral rule lives in src/lib/credits.ts (10 credits per 4 verified invites), tested in src/test/credits.test.ts.
+- Display names live in public.profiles (auto-created by an auth.users trigger); certificates snapshot recipient_name at issue time so later renames don't rewrite issued certificates.
