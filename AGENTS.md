@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- AI tools run via `runAiTool` server fn (src/lib/ai.functions.ts) with deterministic fallbacks in ai.server.ts — the demo must never hang if the gateway fails.
+- Heavy compute features (3D/CAD, video, sim, embedded, patent/judge) are display-only "Monthly Drop" cards — keep Launch Day API costs low.
+- Referral rule lives in src/lib/credits.ts (10 credits per 4 verified invites), tested in src/test/credits.test.ts.
