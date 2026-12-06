@@ -22,6 +22,27 @@
       "when": 1796059410913,
       "tag": "0002_problems_and_hackathons",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796585297747,
+      "tag": "0003_connected_builder_platform",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796585678276,
+      "tag": "0004_owner_verified_account_and_evidence_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796585845758,
+      "tag": "0005_builder_directory_and_ecosystem_requests",
+      "breakpoints": true
     }
   ]
 }

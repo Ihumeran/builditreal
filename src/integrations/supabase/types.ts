@@ -19,12 +19,270 @@ export type Database = {
           day: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           day: string
           user_id: string
         }
         Update: {
           day?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      build_entries: {
+        Row: {
+          body: string
+          created_at: string
+          done: boolean
+          file_path: string | null
+          id: string
+          kind: string
+          project_id: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          done?: boolean
+          file_path?: string | null
+          id?: string
+          kind: string
+          project_id: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          done?: boolean
+          file_path?: string | null
+          id?: string
+          kind?: string
+          project_id?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "build_entries_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      build_invites: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          id: string
+          invited_email: string
+          project_id: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          id?: string
+          invited_email: string
+          project_id: string
+          token?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          id?: string
+          invited_email?: string
+          project_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "build_invites_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      build_posts: {
+        Row: {
+          author_name: string
+          body: string
+          channel: string
+          created_at: string
+          id: string
+          media_path: string | null
+          project_id: string | null
+          rescue: boolean
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_name: string
+          body: string
+          channel: string
+          created_at?: string
+          id?: string
+          media_path?: string | null
+          project_id?: string | null
+          rescue?: boolean
+          title: string
+          user_id?: string
+        }
+        Update: {
+          author_name?: string
+          body?: string
+          channel?: string
+          created_at?: string
+          id?: string
+          media_path?: string | null
+          project_id?: string | null
+          rescue?: boolean
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "build_posts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      builder_challenges: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          id: string
+          kind: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          description: string
+          id?: string
+          kind?: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          kind?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      builder_follows: {
+        Row: {
+          following_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          following_id: string
+          user_id?: string
+        }
+        Update: {
+          following_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      builder_referrals: {
+        Row: {
+          invitee_id: string
+          inviter_id: string
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          invitee_id: string
+          inviter_id: string
+          verified_at?: string | null
+        }
+        Update: {
+          invitee_id?: string
+          inviter_id?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
+      builder_settings: {
+        Row: {
+          bio: string
+          building: string
+          helps: string
+          hibernate: boolean
+          looking_for: string
+          public_profile: boolean
+          stack: string
+          track: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string
+          building?: string
+          helps?: string
+          hibernate?: boolean
+          looking_for?: string
+          public_profile?: boolean
+          stack?: string
+          track?: string
+          user_id: string
+        }
+        Update: {
+          bio?: string
+          building?: string
+          helps?: string
+          hibernate?: boolean
+          looking_for?: string
+          public_profile?: boolean
+          stack?: string
+          track?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      builder_wallets: {
+        Row: {
+          balance: number
+          plan: string
+          referral_code: string
+          trial_started_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          balance?: number
+          plan?: string
+          referral_code?: string
+          trial_started_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          plan?: string
+          referral_code?: string
+          trial_started_at?: string
           user_id?: string
         }
         Relationships: []
@@ -38,6 +296,7 @@ export type Database = {
           recipient_name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           issued_at?: string
@@ -64,6 +323,81 @@ export type Database = {
           },
         ]
       }
+      credit_events: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          reason: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      drop_reservations: {
+        Row: {
+          created_at: string
+          drop_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          drop_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          drop_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ecosystem_requests: {
+        Row: {
+          created_at: string
+          details: string
+          id: string
+          kind: string
+          status: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details: string
+          id?: string
+          kind: string
+          status?: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          details?: string
+          id?: string
+          kind?: string
+          status?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       hackathons: {
         Row: {
           created_at: string
@@ -77,6 +411,7 @@ export type Database = {
           tags: string[]
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ends_on: string
@@ -114,6 +449,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           done?: boolean
@@ -154,6 +490,7 @@ export type Database = {
           summary: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -180,6 +517,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           display_name?: string
           id: string
@@ -192,6 +530,30 @@ export type Database = {
         }
         Relationships: []
       }
+      project_members: {
+        Row: {
+          project_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          project_id: string
+          user_id: string
+        }
+        Update: {
+          project_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_members_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           category: string
@@ -200,6 +562,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -216,15 +579,81 @@ export type Database = {
         }
         Relationships: []
       }
+      signup_checks: {
+        Row: {
+          created_at: string
+          device_hash: string
+          id: string
+          network_hash: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_hash: string
+          id?: string
+          network_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_hash?: string
+          id?: string
+          network_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_build_invite: { Args: { invite_token: string }; Returns: string }
+      builder_directory: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          bio: string
+          building: string
+          display_name: string
+          helps: string
+          looking_for: string
+          stack: string
+          user_id: string
+        }[]
+      }
+      can_access_build: { Args: { build_id: string }; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      initialize_builder: { Args: { ref_code?: string }; Returns: undefined }
+      spend_builder_credit: { Args: { tool_name: string }; Returns: undefined }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -351,6 +780,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const

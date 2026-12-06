@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { Toaster } from "@/components/ui/sonner";
 import { SiteNav } from "../components/site/SiteNav";
 import { SiteFooter } from "../components/site/SiteFooter";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -85,10 +86,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Build It Real — From real problems to real builds" },
-      { name: "description", content: "A builder-first ecosystem for students, makers, researchers and founders." },
+      {
+        name: "description",
+        content: "A builder-first ecosystem for students, makers, researchers and founders.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "Build It Real" },
-      { property: "og:description", content: "A builder-first ecosystem for students, makers, researchers and founders." },
+      {
+        property: "og:description",
+        content: "A builder-first ecosystem for students, makers, researchers and founders.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -148,6 +155,7 @@ function RootComponent() {
           <Outlet />
         </main>
         <SiteFooter />
+        <Toaster />
       </div>
     </QueryClientProvider>
   );

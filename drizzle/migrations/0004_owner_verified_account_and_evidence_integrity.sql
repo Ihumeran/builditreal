@@ -1,0 +1,6 @@
+CREATE FUNCTION public.assign_designated_owner() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF lower(NEW.email)='mohammedmaaz.quadri@gmail.com' AND NEW.email_confirmed_at IS NOT NULL THEN INSERT INTO public.user_roles(user_id,role) VALUES(NEW.id,'admin') ON CONFLICT(user_id,role) DO NOTHING; END IF; RETURN NEW; END $$;
+CREATE TRIGGER designated_owner_verified AFTER INSERT OR UPDATE OF email_confirmed_at ON auth.users FOR EACH ROW EXECUTE FUNCTION public.assign_designated_owner();
+CREATE FUNCTION public.protect_build_evidence() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF OLD.kind IN ('evidence','file') THEN RAISE EXCEPTION 'Evidence and file records are immutable'; END IF; IF NEW.kind<>OLD.kind OR NEW.user_id<>OLD.user_id OR NEW.project_id<>OLD.project_id OR NEW.created_at<>OLD.created_at THEN RAISE EXCEPTION 'Entry identity cannot be changed'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER protect_evidence_update BEFORE UPDATE ON public.build_entries FOR EACH ROW EXECUTE FUNCTION public.protect_build_evidence();
+ALTER TABLE public.builder_settings ADD CONSTRAINT builder_field_lengths CHECK(length(bio)<=1000 AND length(stack)<=1000 AND length(building)<=1000 AND length(helps)<=1000 AND length(looking_for)<=1000);
+CREATE UNIQUE INDEX signup_checks_one_per_user ON public.signup_checks(user_id);

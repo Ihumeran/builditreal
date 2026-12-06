@@ -1,82 +1,146 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check, Lock } from "lucide-react";
-import { INVITES_PER_MILESTONE, invitesToNextMilestone, referralCredits } from "../lib/credits";
-
+import { Check, Lock, ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { pageHead } from "@/lib/platform";
 export const Route = createFileRoute("/pricing")({
-  head: () => ({
-    meta: [
-      { title: "Pricing & Credits — Build It Real" },
-      { name: "description", content: "7-day 120-credit trial, Student, Student Pro, Founder and Ultra Founder plans, plus referral credits." },
-      { property: "og:title", content: "Pricing & Credits — Build It Real" },
-      { property: "og:description", content: "Plans, credits and referral rewards." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    pageHead("Plans & Credits", "Compare draft plans, trial credits and preview-first tools."),
   component: Pricing,
 });
-
 const tiers = [
-  { name: "Trial", price: "Free", note: "7 days · 120 credits", items: ["All 5 Launch-Day AIs", "1 Monthly Drop trial", "Join challenges"] },
-  { name: "Student", price: "~$10", note: "per month", items: ["Monthly credit pack", "Courses & streaks", "Certificates"] },
-  { name: "Student Pro", price: "$25", note: "per month", items: ["More credits", "Hackathon priority", "Full previews"], hot: true },
-  { name: "Founder", price: "$40", note: "per month", items: ["Pitch & planner depth", "Founder cohorts", "Team workspace"] },
-  { name: "Ultra Founder", price: "$75", note: "per month", items: ["Highest credits", "Monthly Drops first", "Judge AI access"] },
+  {
+    name: "Free",
+    price: 0,
+    note: "Start with a 7-day, 120-credit trial",
+    items: [
+      "Free Idea Giver & Researcher",
+      "Projects, milestones & certificates",
+      "Builder feed & learning resources",
+    ],
+  },
+  {
+    name: "Student",
+    price: 10,
+    note: "Draft estimate",
+    items: ["Learning & project tools", "Preview-first workflows", "Credit allowance pending"],
+  },
+  {
+    name: "Student Pro",
+    price: 25,
+    note: "Draft estimate",
+    items: [
+      "Deeper project workflows",
+      "Monthly Drop previews at release",
+      "Credit allowance pending",
+    ],
+  },
+  {
+    name: "Founder",
+    price: 40,
+    note: "Draft estimate",
+    items: [
+      "Startup planning & team workspace",
+      "Founder Launch eligibility at release",
+      "Project Manager & monitor planned",
+    ],
+  },
+  {
+    name: "Ultra Founder",
+    price: 75,
+    note: "Draft estimate",
+    items: [
+      "Advanced founder workflows",
+      "Monthly Drops at release",
+      "Project Manager & monitor planned",
+    ],
+  },
 ];
-
 function Pricing() {
-  const [invites, setInvites] = useState(5);
-  const earned = referralCredits(invites);
-  const progress = invites % INVITES_PER_MILESTONE;
+  const [annual, setAnnual] = useState(false);
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12">
-      <p className="font-mono text-xs uppercase tracking-widest text-signal">Plans & credits</p>
-      <h1 className="mt-2 text-4xl font-bold">Pay for what you build</h1>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
+      <div className="flex flex-wrap justify-between gap-5">
+        <div>
+          <p className="font-mono text-xs text-signal">PLANS / BUILDER ECONOMY</p>
+          <h1 className="mt-3 text-4xl font-bold">Small steps. Bigger possibilities.</h1>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Free tools are live. Paid plans remain draft estimates; checkout is not open.
+          </p>
+        </div>
+        <div className="flex self-end rounded border border-border p-1">
+          <Button
+            size="sm"
+            variant={!annual ? "default" : "ghost"}
+            onClick={() => setAnnual(false)}
+          >
+            Monthly
+          </Button>
+          <Button size="sm" variant={annual ? "default" : "ghost"} onClick={() => setAnnual(true)}>
+            Annual
+          </Button>
+        </div>
+      </div>
+      <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {tiers.map((t) => (
-          <div key={t.name} className={`flex flex-col border p-5 ${t.hot ? "border-2 border-signal bg-card" : "border-border bg-card"}`}>
-            {t.hot && <span className="mb-2 self-start bg-signal px-2 font-mono text-[10px] text-signal-foreground">POPULAR</span>}
-            <h2 className="font-bold">{t.name}</h2>
-            <p className="mt-2 text-3xl font-bold">{t.price}</p>
-            <p className="font-mono text-xs text-muted-foreground">{t.note}</p>
-            <ul className="mt-4 space-y-2 text-sm">
-              {t.items.map((i) => <li key={i} className="flex gap-2"><Check className="size-4 shrink-0 text-signal" />{i}</li>)}
+          <article
+            key={t.name}
+            className={`flex flex-col rounded-md border bg-card p-5 ${t.name === "Student Pro" ? "border-signal" : "border-border"}`}
+          >
+            <p className="font-mono text-[10px] text-signal">
+              {t.name === "Free" ? "LIVE NOW" : "PLANNED TIER"}
+            </p>
+            <h2 className="mt-4 text-lg font-bold">{t.name}</h2>
+            <p className="mt-5 text-3xl font-bold">
+              {t.price === 0 ? "Free" : `$${t.price * (annual ? 12 : 1)}`}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t.price === 0 ? t.note : `USD / ${annual ? "year" : "month"} · estimate`}
+            </p>
+            <ul className="mb-7 mt-6 flex-1 space-y-3">
+              {t.items.map((i) => (
+                <li key={i} className="flex gap-2 text-xs leading-5">
+                  <Check className="mt-0.5 size-3 shrink-0 text-signal" />
+                  {i}
+                </li>
+              ))}
             </ul>
-          </div>
+            <Button asChild variant={t.name === "Free" ? "default" : "outline"} size="sm">
+              <Link to={t.name === "Free" ? "/dashboard" : "/roadmap"}>
+                {t.name === "Free" ? "Start building" : "View rollout"}
+                <ArrowUpRight />
+              </Link>
+            </Button>
+          </article>
         ))}
       </div>
-
-      <section className="mt-16 grid gap-6 lg:grid-cols-2">
-        <div className="border border-border bg-card p-6">
-          <h2 className="text-xl font-bold">Preview first, render when ready</h2>
-          <div className="mt-6 space-y-4">
-            <div className="flex items-center justify-between gap-4 border-l-4 border-signal pl-4">
-              <div><p className="font-semibold">Quick preview</p><p className="text-sm text-muted-foreground">Low-res draft to check direction</p></div>
-              <span className="shrink-0 font-mono text-sm">1–5 credits</span>
-            </div>
-            <div className="flex items-center justify-between gap-4 border-l-4 border-ink pl-4">
-              <div><p className="flex items-center gap-1 font-semibold"><Lock className="size-4" />Full render</p><p className="text-sm text-muted-foreground">Gated behind a paid plan for heavy Monthly Drop tools</p></div>
-              <span className="shrink-0 font-mono text-sm">Plan gate</span>
-            </div>
-          </div>
+      <section className="mt-12 grid gap-8 border-y border-border py-8 md:grid-cols-3">
+        <div>
+          <h2 className="font-bold">Preview first</h2>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            Monthly Drops are planned to offer 1–5 credit previews. Full renders and exports stay
+            locked until release and a paid plan.
+          </p>
         </div>
-
-        <div className="border-2 border-ink bg-accent p-6">
-          <h2 className="text-xl font-bold">Referral rewards</h2>
-          <p className="text-sm text-muted-foreground">10 credits for every 4 verified invites.</p>
-          <div className="mt-6 flex items-center gap-4">
-            <button aria-label="Remove invite" onClick={() => setInvites((n) => Math.max(0, n - 1))} className="size-9 border border-ink font-bold">−</button>
-            <p className="font-mono"><span data-testid="invite-count" className="text-2xl font-bold">{invites}</span> verified invites</p>
-            <button aria-label="Add invite" onClick={() => setInvites((n) => n + 1)} className="size-9 bg-ink font-bold text-ink-foreground">+</button>
-          </div>
-          <div className="mt-4 grid grid-cols-4 gap-1">
-            {Array.from({ length: INVITES_PER_MILESTONE }, (_, i) => (
-              <span key={i} className={`h-3 ${i < progress ? "bg-signal" : "bg-background"}`} />
-            ))}
-          </div>
-          <p className="mt-3 text-sm">{invitesToNextMilestone(invites)} more to your next +10 credits</p>
-          <p className="mt-4 text-3xl font-bold">Earned: <span data-testid="credits-earned">{earned}</span> credits</p>
+        <div>
+          <h2 className="flex items-center gap-2 font-bold">
+            <Lock className="size-4 text-signal" />
+            25% rollover cap
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            Paid credit rollover will be capped at 25% of the monthly allowance for one cycle.
+            Allowances, team seats and regional pricing await final pricing.
+          </p>
+        </div>
+        <div>
+          <h2 className="font-bold">4 invitees = 10 credits</h2>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            Verified active invitees earn real bonus credits. Track your invites and ledger in your
+            wallet.
+          </p>
+          <Button variant="link" asChild className="mt-2 px-0">
+            <Link to="/wallet">Open my wallet →</Link>
+          </Button>
         </div>
       </section>
     </div>

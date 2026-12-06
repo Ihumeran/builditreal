@@ -1,27 +1,32 @@
 import { Link } from "@tanstack/react-router";
-
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-ink text-ink-foreground">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-3">
+    <footer className="border-t border-border bg-background">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-start justify-between gap-8 px-5 py-10 lg:px-8">
         <div>
-          <p className="text-lg font-bold">Build It Real</p>
-          <p className="mt-2 text-sm opacity-70">From real-world problems to real builds. Launch prototype.</p>
+          <p className="text-lg font-bold">
+            Build It Real<span className="text-signal">.</span>
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            My ecosystem for people who make things happen.
+          </p>
         </div>
-        <div className="flex flex-col gap-2 text-sm">
-          <p className="font-mono text-xs uppercase opacity-60">Explore</p>
-          <Link to="/" className="hover:text-signal">Home</Link>
-          <Link to="/problems" className="hover:text-signal">Problems Library</Link>
-          <Link to="/hackathons" className="hover:text-signal">Hackathons</Link>
-          <Link to="/playground" className="hover:text-signal">AI Playground</Link>
-          <Link to="/pricing" className="hover:text-signal">Pricing & credits</Link>
-        </div>
-        <div className="text-sm">
-          <p className="font-mono text-xs uppercase opacity-60">Status</p>
-          <p className="mt-2 opacity-80">Launch Day: 5 AI assistants live. Heavy tools arrive as Monthly Drops.</p>
+        <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs text-muted-foreground">
+          <Link to="/workspace">Workspace</Link>
+          <Link to="/builders">Builder Radar</Link>
+          <Link to="/arena">Challenge Arena</Link>
+          <Link to="/ecosystem">Builder Ecosystem</Link>
+          <Link to="/hackathons">Hackathons</Link>
+          <Link to="/learning">Learning & opportunities</Link>
+          <Link to="/roadmap">Roadmap</Link>
+          <Link to="/pricing">Plans</Link>
+          <Link to="/owner">Owner Intelligence</Link>
         </div>
       </div>
-      <p className="border-t border-ink-foreground/10 py-4 text-center font-mono text-xs opacity-50">© 2026 Build It Real</p>
+      <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 border-t border-border px-5 py-5 font-mono text-[10px] text-muted-foreground lg:px-8">
+        <span>© 2026 Build It Real · Founded by Mohammed Maaz</span>
+        <span>Launch-day tools live / Monthly Drops in development</span>
+      </div>
     </footer>
   );
 }

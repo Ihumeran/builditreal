@@ -31,7 +31,13 @@ use the editor.
 
 - AI tools run live via `runAiTool` server fn (src/lib/ai.functions.ts); no canned fallbacks (user asked for live AI). Failures return a friendly `{ error }` so the UI never hangs.
 - Workspace data (projects, milestones, activity_days, certificates) is per-user with RLS; streak days and certificates are written only by DB triggers on milestone completion, so clients cannot forge them. Streak math: src/lib/streak.ts (tested).
-- Heavy compute features (3D/CAD, video, sim, embedded, patent/judge) are display-only "Monthly Drop" cards — keep Launch Day API costs low.
+- Heavy compute features are roadmap previews with persisted trial reservations only; do not run render jobs before their services are enabled.
 - Referral rule lives in src/lib/credits.ts (10 credits per 4 verified invites), tested in src/test/credits.test.ts.
 - Display names live in public.profiles (auto-created by an auth.users trigger); certificates snapshot recipient_name at issue time so later renames don't rewrite issued certificates.
 - Problems and hackathons are public read-only tables (no app writes); hackathons page hides events whose end date has passed.
+
+- Builder settings, wallets, evidence, invitations and feed use typed Cloud tables with RLS; shared read access goes through can_access_build to avoid recursive membership policies.
+- Wallet credits are changed only through database functions; credit tools debit atomically before a live attempt, so unknown AI outcomes are never silently refunded or replayed.
+- Private files use the build-evidence bucket with user-prefixed paths and short-lived signed downloads. Evidence records cannot be edited after creation.
+- Owner metrics verify the caller’s protected role before loading privileged clients; never infer privileges from browser or profile values.
+- Device and network checks store keyed hashes only in a server-only table; device IDs are signals, not proof of identity or automatic bans.

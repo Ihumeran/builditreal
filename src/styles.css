@@ -81,30 +81,30 @@
 
 :root {
   --radius: 0.25rem;
-  --background: oklch(0.975 0.008 85);
-  --foreground: oklch(0.2 0.03 260);
-  --card: oklch(0.995 0.004 85);
-  --card-foreground: oklch(0.2 0.03 260);
-  --popover: oklch(0.995 0.004 85);
-  --popover-foreground: oklch(0.2 0.03 260);
-  --primary: oklch(0.2 0.03 260);
-  --primary-foreground: oklch(0.975 0.008 85);
-  --secondary: oklch(0.93 0.015 85);
-  --secondary-foreground: oklch(0.2 0.03 260);
-  --muted: oklch(0.93 0.015 85);
-  --muted-foreground: oklch(0.47 0.03 260);
-  --accent: oklch(0.9 0.06 75);
-  --accent-foreground: oklch(0.2 0.03 260);
+  --background: oklch(0.16 0.025 250);
+  --foreground: oklch(0.96 0.008 230);
+  --card: oklch(0.205 0.027 250);
+  --card-foreground: oklch(0.96 0.008 230);
+  --popover: oklch(0.205 0.027 250);
+  --popover-foreground: oklch(0.96 0.008 230);
+  --primary: oklch(0.82 0.14 205);
+  --primary-foreground: oklch(0.16 0.025 250);
+  --secondary: oklch(0.24 0.03 250);
+  --secondary-foreground: oklch(0.96 0.008 230);
+  --muted: oklch(0.24 0.025 250);
+  --muted-foreground: oklch(0.72 0.024 240);
+  --accent: oklch(0.28 0.045 220);
+  --accent-foreground: oklch(0.96 0.008 230);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.2 0.03 260 / 18%);
-  --input: oklch(0.2 0.03 260 / 25%);
-  --ring: oklch(0.64 0.21 38);
-  --signal: oklch(0.64 0.21 38);
-  --signal-foreground: oklch(0.99 0.01 85);
-  --ink: oklch(0.2 0.03 260);
-  --ink-foreground: oklch(0.96 0.01 85);
-  --grid: oklch(0.2 0.03 260 / 7%);
+  --border: oklch(0.68 0.045 230 / 22%);
+  --input: oklch(0.68 0.045 230 / 30%);
+  --ring: oklch(0.82 0.14 205);
+  --signal: oklch(0.82 0.14 205);
+  --signal-foreground: oklch(0.16 0.025 250);
+  --ink: oklch(0.82 0.14 205);
+  --ink-foreground: oklch(0.16 0.025 250);
+  --grid: oklch(0.72 0.08 205 / 6%);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -168,7 +168,59 @@
 }
 
 @utility bg-blueprint {
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+@layer base {
+  * {
+    letter-spacing: 0 !important;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button,
+  a,
+  input {
+    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  textarea,
+  select {
+    color: var(--foreground);
+  }
+  select {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.5rem;
+    max-width: 100%;
+  }
+}
+.workshop-hero {
+  position: relative;
+  isolation: isolate;
+}
+.workshop-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      var(--background),
+      color-mix(in oklch, var(--background) 70%, transparent) 48%,
+      transparent
+    ),
+    linear-gradient(0deg, var(--background), transparent 60%);
+}
+@media (max-width: 640px) {
+  .workshop-hero::after {
+    background: color-mix(in oklch, var(--background) 72%, transparent);
+  }
 }
