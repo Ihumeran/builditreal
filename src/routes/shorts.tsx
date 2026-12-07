@@ -258,7 +258,7 @@ function Shorts() {
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
                   {p.body}
                 </p>
-                {p.media_path && (
+                {p.media_path && q.data?.user?.id === p.user_id && (
                   <Button
                     className="mt-4"
                     variant="outline"
