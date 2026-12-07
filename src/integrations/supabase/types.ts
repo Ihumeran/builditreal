@@ -348,6 +348,52 @@ export type Database = {
         }
         Relationships: []
       }
+      drop_jobs: {
+        Row: {
+          created_at: string
+          error: string | null
+          file_path: string | null
+          id: string
+          kind: string
+          progress: number
+          prompt: string
+          provider_job_id: string | null
+          result: Json | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error?: string | null
+          file_path?: string | null
+          id?: string
+          kind: string
+          progress?: number
+          prompt: string
+          provider_job_id?: string | null
+          result?: Json | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          file_path?: string | null
+          id?: string
+          kind?: string
+          progress?: number
+          prompt?: string
+          provider_job_id?: string | null
+          result?: Json | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       drop_reservations: {
         Row: {
           created_at: string
@@ -629,6 +675,10 @@ export type Database = {
     }
     Functions: {
       accept_build_invite: { Args: { invite_token: string }; Returns: string }
+      begin_drop_job: {
+        Args: { job_kind: string; job_prompt: string }
+        Returns: string
+      }
       builder_directory: {
         Args: Record<PropertyKey, never>
         Returns: {

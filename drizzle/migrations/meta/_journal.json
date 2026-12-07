@@ -50,6 +50,13 @@
       "when": 1796610938329,
       "tag": "0006_restrict_community_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796676243085,
+      "tag": "0007_working_monthly_drop_trials",
+      "breakpoints": true
     }
   ]
 }
