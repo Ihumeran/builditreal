@@ -8,3 +8,5 @@
 - [ ] Owner Intelligence (assign verified founder account)
 - [ ] Paid checkout and regional pricing (final prices/allowances needed)
 - [ ] Responsive and authenticated workflow verification
+- [ ] Working CAD, Video AI and Virtual Science Lab credit-based previews
+- [ ] Verify all six assistants use consistent live-model responses
