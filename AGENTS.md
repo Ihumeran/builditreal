@@ -41,3 +41,4 @@ use the editor.
 - Private files use the build-evidence bucket with user-prefixed paths and short-lived signed downloads. Evidence records cannot be edited after creation.
 - Owner metrics verify the caller’s protected role before loading privileged clients; never infer privileges from browser or profile values.
 - Device and network checks store keyed hashes only in a server-only table; device IDs are signals, not proof of identity or automatic bans.
+- Drop Studios live at /_authenticated/studios; server fns in src/lib/drops.functions.ts debit via begin_drop_job before any model call.

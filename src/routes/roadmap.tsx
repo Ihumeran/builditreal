@@ -88,6 +88,9 @@ function Roadmap() {
             Reserve free trial
             <ArrowUpRight />
           </Button>
+          <Button asChild variant="outline" className="mt-3">
+            <Link to="/studios">Open live studios (3D/CAD, Video, Science)</Link>
+          </Button>
           <Button asChild variant="ghost" className="mt-3">
             <Link to="/pricing">Explore plans</Link>
           </Button>

@@ -11,6 +11,7 @@ const links = [
   { to: "/playground", label: "AI Suite" },
   { to: "/learning", label: "Learn" },
   { to: "/roadmap", label: "Monthly Drops" },
+  { to: "/studios", label: "Studios" },
 ] as const;
 export function SiteNav() {
   const [open, setOpen] = useState(false);
