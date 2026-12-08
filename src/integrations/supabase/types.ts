@@ -700,6 +700,7 @@ export type Database = {
         Returns: boolean
       }
       initialize_builder: { Args: { ref_code?: string }; Returns: undefined }
+      is_public_builder: { Args: { _user_id: string }; Returns: boolean }
       spend_builder_credit: { Args: { tool_name: string }; Returns: undefined }
     }
     Enums: {
