@@ -64,6 +64,13 @@
       "when": 1796733787091,
       "tag": "0008_scope_community_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796913795309,
+      "tag": "0009_team_challenges_and_roster",
+      "breakpoints": true
     }
   ]
 }

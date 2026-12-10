@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/invite")({
 });
 function Invitation() {
   const s = Route.useSearch();
+  const navigate = useNavigate();
   const accept = useMutation({
     mutationFn: async () => {
       await currentUser();
@@ -29,7 +30,10 @@ function Invitation() {
         : await supabase.rpc("initialize_builder", s.ref ? { ref_code: s.ref } : {});
       if (r.error) throw r.error;
     },
-    onSuccess: () => toast.success("Invitation accepted. Open your workspace."),
+    onSuccess: () => {
+      toast.success("Invitation accepted. Welcome to the team!");
+      if (s.team) navigate({ to: "/teams" });
+    },
     onError: showError,
   });
   return (

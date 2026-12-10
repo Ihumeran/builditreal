@@ -1,6 +1,6 @@
 # Build It Real upgrade
 - [ ] Dark technical design and personalized dashboard/onboarding
-- [ ] Shared projects, tasks, notes, files, Evidence Vault, team invitations
+- [x] Shared projects, tasks, notes, files, Evidence Vault, team invitations (/teams)
 - [ ] Live Jarvis and AI credit accounting
 - [ ] Build Shorts, profiles, following and fork workflows
 - [ ] Learning and opportunities with official links

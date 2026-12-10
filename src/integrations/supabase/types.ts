@@ -166,6 +166,7 @@ export type Database = {
           description: string
           id: string
           kind: string
+          project_id: string | null
           title: string
           user_id: string
         }
@@ -176,6 +177,7 @@ export type Database = {
           description: string
           id?: string
           kind?: string
+          project_id?: string | null
           title: string
           user_id?: string
         }
@@ -185,10 +187,19 @@ export type Database = {
           description?: string
           id?: string
           kind?: string
+          project_id?: string | null
           title?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "builder_challenges_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       builder_follows: {
         Row: {
@@ -678,6 +689,14 @@ export type Database = {
       begin_drop_job: {
         Args: { job_kind: string; job_prompt: string }
         Returns: string
+      }
+      build_team: {
+        Args: { build_id: string }
+        Returns: {
+          display_name: string
+          is_owner: boolean
+          user_id: string
+        }[]
       }
       builder_directory: {
         Args: Record<PropertyKey, never>
