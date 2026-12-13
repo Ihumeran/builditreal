@@ -29,6 +29,7 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
+- Idea Giver and Researcher use live web search and return cited sources; others answer from model knowledge.
 - AI tools run live via `runAiTool` server fn (src/lib/ai.functions.ts); no canned fallbacks (user asked for live AI). Failures return a friendly `{ error }` so the UI never hangs.
 - Workspace data (projects, milestones, activity_days, certificates) is per-user with RLS; streak days and certificates are written only by DB triggers on milestone completion, so clients cannot forge them. Streak math: src/lib/streak.ts (tested).
 - Heavy compute features are roadmap previews with persisted trial reservations only; do not run render jobs before their services are enabled.

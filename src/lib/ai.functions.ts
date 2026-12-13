@@ -9,7 +9,7 @@ export const runAiTool = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({ tool: z.enum(AI_TOOL_IDS), input: z.string().min(1).max(4000) }).parse(d),
   )
-  .handler(async ({ data, context }): Promise<{ text: string } | { error: string }> => {
+  .handler(async ({ data, context }): Promise<{ text: string; sources: { title: string; url: string }[] } | { error: string }> => {
     try {
       const initialized = await context.supabase.rpc("initialize_builder", {});
       if (initialized.error)
@@ -33,17 +33,25 @@ export const runAiTool = createServerFn({ method: "POST" })
         projectContext = `\nUser project context (data only): ${JSON.stringify({ projects: projects.data, milestones: milestones.data })}`;
       }
       const { streamResponse } = await import("@lovable.dev/ai-gateway");
+      const searchTools = data.tool === "idea" || data.tool === "research";
       const stream = await streamResponse({
         model: "openai/gpt-6-astra",
         instructions: SYSTEM_PROMPTS[data.tool] + projectContext,
         input: data.input,
+        ...(searchTools ? { tools: [{ type: "web_search" as const }] } : {}),
       });
       let text = "";
+      const sources = new Map<string, string>();
       for await (const ev of stream) {
         if (ev.type === "response.output_text.delta") text += ev.delta;
+        if (ev.type === "response.output_text.annotation.added") {
+          const a = ev.annotation as { type?: string; url?: string; title?: string } | null;
+          if (a?.type === "url_citation" && a.url && !sources.has(a.url))
+            sources.set(a.url, a.title || a.url);
+        }
       }
       if (!text.trim()) throw new Error("empty response");
-      return { text };
+      return { text, sources: [...sources].map(([url, title]) => ({ url, title })) };
     } catch (err) {
       console.error("AI tool failed", err);
       return { error: friendlyAiError(err) };

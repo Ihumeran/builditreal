@@ -104,6 +104,20 @@ function Playground() {
               <div className="whitespace-pre-wrap text-sm leading-relaxed">
                 {m.data.text.replace(/\*\*/g, "").replace(/^#+\s*/gm, "")}
               </div>
+              {m.data.sources.length > 0 && (
+                <div className="mt-4 border-t border-border pt-3">
+                  <p className="mb-2 font-mono text-[11px] uppercase text-muted-foreground">Sources</p>
+                  <ol className="list-decimal space-y-1 pl-5 text-sm">
+                    {m.data.sources.map((s) => (
+                      <li key={s.url} className="min-w-0 break-words">
+                        <a href={s.url} target="_blank" rel="noreferrer" className="text-signal underline">
+                          {s.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
             </div>
           )}
         </div>
