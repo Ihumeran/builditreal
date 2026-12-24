@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { cadJsonSchema, cadSpecSchema } from "./cad";
 import { friendlyAiError } from "./ai.server";
+import { videoTrialRequest } from "./drops";
 import {
   scienceInputSchema,
   scienceReportJsonSchema,
@@ -158,18 +159,7 @@ export const startVideo = createServerFn({ method: "POST" })
     const jobId = started.data;
     try {
       const { generateVideo } = await import("@lovable.dev/ai-gateway");
-      const job = await generateVideo({
-        model: "google/gemini-omni-1.2-flash",
-        input: data.prompt,
-        system_instruction:
-          "Create a visually coherent short video from the user's request. Keep the subject and setting consistent throughout. Do not add captions, logos, or watermarks unless explicitly requested.",
-        response_format: {
-          type: "video",
-          duration: `${data.duration}s`,
-          resolution: "720p",
-          aspect_ratio: data.aspectRatio,
-        },
-      });
+      const job = await generateVideo(videoTrialRequest(data));
       const status = job.status === "failed" ? "failed" : job.status === "completed" ? "in_progress" : job.status;
       const message = job.error?.message ? "The video model could not complete this request." : null;
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

@@ -10,3 +10,7 @@
 - [ ] Responsive and authenticated workflow verification
 - [x] Working CAD, Video AI and Virtual Science Lab credit-based previews (/studios)
 - [x] All six assistants use the live model
+
+## Video and science fixes
+- [ ] Verify real Video AI generation, private saving and playback
+- [x] Correct the projectile expectation and pass the science regression checks

@@ -4,7 +4,7 @@ import { simulateExperiment } from "@/lib/science";
 describe("Virtual Science Lab calculations", () => {
   it("calculates a level 20 m/s launch at 45 degrees on Earth", () => {
     const result = simulateExperiment({ kind: "projectile", speed: 20, angle: 45, gravity: 9.81, height: 0 });
-    expect(result.metrics[0]?.value).toBeCloseTo(40.774, 3);
+    expect(result.metrics[0]?.value).toBeCloseTo(40.775, 3);
     expect(result.metrics[1]?.value).toBeCloseTo(2.883, 3);
     expect(result.metrics[2]?.value).toBeCloseTo(10.194, 3);
   });

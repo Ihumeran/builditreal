@@ -1,4 +1,7 @@
-import "@lovable.dev/ai-gateway";
+/* oxlint-disable unicorn/no-abusive-eslint-disable */
+/* oxlint-disable */
+/* eslint-disable */
+export type { GeneratedModelsBySurface } from "@lovable.dev/ai-gateway";
 
 declare namespace ModelContract_73a1fc6a220d2b67 {
 export type paths = Record<string, never>;
@@ -32,7 +35,6 @@ export interface components {
             page_number?: number;
             source?: string;
             start_index?: number;
-            
             type: "file_citation";
         };
         Input_GenerationConfigParam: {
@@ -57,7 +59,6 @@ export interface components {
             data: string;
             mime_type?: ("image/png" | "image/jpeg" | "image/webp" | "image/heic" | "image/heif" | "image/gif" | "image/bmp" | "image/tiff") | string;
             resolution?: ("low" | "medium" | "high" | "ultra_high") | string;
-            
             type: "image";
         };
         Input_PlaceCitationParam: {
@@ -66,7 +67,6 @@ export interface components {
             place_id?: string;
             review_snippets?: components["schemas"]["Input_ReviewSnippetParam"][];
             start_index?: number;
-            
             type: "place_citation";
             url?: string;
         };
@@ -82,7 +82,6 @@ export interface components {
             type: ("hate_speech" | "dangerous_content" | "harassment" | "sexually_explicit" | "civic_integrity" | "image_hate" | "image_dangerous_content" | "image_harassment" | "image_sexually_explicit" | "jailbreak") | string;
         };
         Input_SmartTranscriptionModeParam: {
-            
             type: "smart";
         };
         Input_SpeakerConfigParam: {
@@ -93,7 +92,6 @@ export interface components {
             speaker?: string;
             start_index?: number;
             style?: string;
-            
             type: "speech_metadata";
         };
         Input_SpeechConfigParam: {
@@ -106,13 +104,11 @@ export interface components {
             end_offset?: string;
             fps?: number;
             start_offset?: string;
-            
             type: "static";
         };
         Input_TextContentParam: {
             annotations?: components["schemas"]["Input_AnnotationParam"][];
             text: string;
-            
             type: "text";
         };
         Input_ToolChoiceConfigParam: {
@@ -134,27 +130,23 @@ export interface components {
             end_index?: number;
             start_index?: number;
             title?: string;
-            
             type: "url_citation";
             url?: string;
         };
         Input_VerbatimTranscriptionModeParam: {
             diarization_mode?: string;
             timestamp_granularities?: string[];
-            
             type: "verbatim";
         };
         Input_VideoConfigParam: {
             task?: ("text_to_video" | "image_to_video" | "reference_to_video" | "edit" | "extend") | string;
         };
         Input_VideoContentParam: {
-            
             data: string;
             mime_type?: ("video/mp4" | "video/mpeg" | "video/mpg" | "video/mov" | "video/avi" | "video/x-flv" | "video/webm" | "video/wmv" | "video/3gpp") | string;
             name?: string;
             processing?: components["schemas"]["Input_ProcessingParam"];
             resolution?: ("low" | "medium" | "high" | "ultra_high") | string;
-            
             type: "video";
         };
         Input_WordInfoParam: {
@@ -164,13 +156,11 @@ export interface components {
             start_index?: number;
             start_offset?: string;
             text?: string;
-            
             type: "word_info";
         };
         InteractionRequest: {
             generation_config?: components["schemas"]["Input_GenerationConfigParam"];
             input: string | (components["schemas"]["Input_TextContentParam"] | components["schemas"]["Input_ImageContentParam"] | components["schemas"]["Input_VideoContentParam"])[];
-            
             model: "google/gemini-omni-1.2-flash";
             response_format: components["schemas"]["OmniVideoFormat"] | components["schemas"]["OmniVideoFormat"][];
             safety_settings?: components["schemas"]["Input_SafetySettingParam"][];
@@ -182,11 +172,8 @@ export interface components {
         };
         OmniVideoFormat: {
             aspect_ratio?: string;
-            
             duration: string;
-            
             resolution: "360p" | "720p" | "1080p" | "4k";
-            
             type: "video";
         };
         VideoEvent: components["schemas"]["VideoJob"] | components["schemas"]["VideoStreamError"] | components["schemas"]["GatewayErrorResponse"];
@@ -198,12 +185,10 @@ export interface components {
             id: string;
             lovable_billed_milli_credits?: number;
             model: string;
-            
             object: "video";
             progress: number;
             seconds: string;
             size: string;
-            
             status: "queued" | "in_progress" | "completed" | "failed";
         };
         VideoJobError: {
@@ -277,16 +262,13 @@ export interface components {
                 param?: unknown;
                 type?: string;
             };
-            
             type: "error";
         };
         ImageEditEvent: components["schemas"]["Output_ImageEditStreamEvent"] | components["schemas"]["GatewayErrorResponse"] | components["schemas"]["GatewayImageError"];
         ImageEditRequest: {
             background?: ("transparent" | "opaque" | "auto") | null;
             image: Blob | Blob[];
-            
             mask?: Blob;
-            
             model: "openai/gpt-image-2.5-sunburst";
             n?: number | null;
             output_compression?: number | null;
@@ -302,7 +284,6 @@ export interface components {
         ImageGenerationEvent: components["schemas"]["Output_ImageGenStreamEvent"] | components["schemas"]["GatewayErrorResponse"] | components["schemas"]["GatewayImageError"];
         ImageGenerationRequest: {
             background?: ("transparent" | "opaque" | "auto") | null;
-            
             model: "openai/gpt-image-2.5-sunburst";
             moderation?: ("low" | "auto") | null;
             n?: number | null;
@@ -319,52 +300,36 @@ export interface components {
         Output_Image: {
             b64_json?: string;
             revised_prompt?: string;
-            
             url?: string;
         };
         Output_ImageEditCompletedEvent: {
             b64_json: string;
-            
             background: "transparent" | "opaque" | "auto";
-            
             created_at: number;
-            
             output_format: "png" | "webp" | "jpeg";
-            
             quality: "low" | "medium" | "high" | "xhigh" | "max" | "auto";
             size: string | ("1024x1024" | "1024x1536" | "1536x1024" | "auto");
-            
             type: "image_edit.completed";
             usage: components["schemas"]["Output_ImagesUsage"];
         };
         Output_ImageEditPartialImageEvent: {
             b64_json: string;
-            
             background: "transparent" | "opaque" | "auto";
-            
             created_at: number;
-            
             output_format: "png" | "webp" | "jpeg";
             partial_image_index: number;
-            
             quality: "low" | "medium" | "high" | "xhigh" | "max" | "auto";
             size: string | ("1024x1024" | "1024x1536" | "1536x1024" | "auto");
-            
             type: "image_edit.partial_image";
         };
         Output_ImageEditStreamEvent: components["schemas"]["Output_ImageEditPartialImageEvent"] | components["schemas"]["Output_ImageEditCompletedEvent"];
         Output_ImageGenCompletedEvent: {
             b64_json: string;
-            
             background: "transparent" | "opaque" | "auto";
-            
             created_at: number;
-            
             output_format: "png" | "webp" | "jpeg";
-            
             quality: "low" | "medium" | "high" | "xhigh" | "max" | "auto";
             size: string | ("1024x1024" | "1024x1536" | "1536x1024" | "auto");
-            
             type: "image_generation.completed";
             usage: components["schemas"]["Output_ImagesUsage"];
         };
@@ -378,17 +343,12 @@ export interface components {
         };
         Output_ImageGenPartialImageEvent: {
             b64_json: string;
-            
             background: "transparent" | "opaque" | "auto";
-            
             created_at: number;
-            
             output_format: "png" | "webp" | "jpeg";
             partial_image_index: number;
-            
             quality: "low" | "medium" | "high" | "xhigh" | "max" | "auto";
             size: string | ("1024x1024" | "1024x1536" | "1536x1024" | "auto");
-            
             type: "image_generation.partial_image";
         };
         Output_ImageGenStreamEvent: components["schemas"]["Output_ImageGenPartialImageEvent"] | components["schemas"]["Output_ImageGenCompletedEvent"];
@@ -400,14 +360,10 @@ export interface components {
             total_tokens: number;
         };
         Output_ImagesResponse: {
-            
             background?: "transparent" | "opaque";
-            
             created: number;
             data?: components["schemas"]["Output_Image"][];
-            
             output_format?: "png" | "webp" | "jpeg";
-            
             quality?: "low" | "medium" | "high" | "xhigh" | "max";
             size?: string | ("1024x1024" | "1024x1536" | "1536x1024");
             usage?: components["schemas"]["Output_ImageGenUsage"];
@@ -439,7 +395,7 @@ declare module "@lovable.dev/ai-gateway" {
     "responses": "openai/chat-latest" | "openai/gpt-5" | "openai/gpt-5-mini" | "openai/gpt-5-nano" | "openai/gpt-5.2" | "openai/gpt-5.4" | "openai/gpt-5.4-mini" | "openai/gpt-5.4-nano" | "openai/gpt-5.4-pro" | "openai/gpt-5.5" | "openai/gpt-5.5-pro" | "openai/gpt-5.6-luna" | "openai/gpt-5.6-sol" | "openai/gpt-5.6-terra" | "openai/gpt-6-astra";
     "messages": never;
     "interactions": never;
-    "image-generation": "google/gemini-2.5-flash-image" | "google/gemini-3-pro-image" | "google/gemini-3.1-flash-image" | "google/gemini-3.1-flash-lite-image" | "openai/gpt-image-2" | "openai/gpt-image-2.5-sunburst";
+    "image-generation": "google/gemini-2.5-flash-image" | "google/gemini-3-pro-image" | "google/gemini-3.1-flash-image" | "google/gemini-3.1-flash-lite-image" | "google/gemini-nano-banana-3" | "openai/gpt-image-2" | "openai/gpt-image-2.5-sunburst";
     "image-edit": "openai/gpt-image-2" | "openai/gpt-image-2.5-sunburst";
     "embeddings": "google/gemini-embedding-001" | "google/gemini-embedding-2" | "openai/text-embedding-3-large" | "openai/text-embedding-3-small";
     "speech": "google/gemini-2.5-flash-lite-preview-tts" | "google/gemini-2.5-flash-tts" | "google/gemini-2.5-pro-tts" | "google/gemini-3.1-flash-tts-preview" | "openai/gpt-4o-mini-tts";
@@ -448,6 +404,37 @@ declare module "@lovable.dev/ai-gateway" {
     "videos": "google/gemini-omni-1.1-flash" | "google/gemini-omni-1.2-flash" | "google/veo-3.1" | "google/veo-3.1-fast" | "google/veo-3.1-lite";
     "systemone": never;
     "live": never;
+  }
+  interface ModelDeprecations {
+    "google/gemini-2.5-flash-image": { replacedBy: "google/gemini-3-pro-image" };
+    "google/gemini-2.5-flash-lite-preview-tts": { replacedBy: "google/gemini-2.5-flash-tts" };
+    "google/gemini-3.1-flash-image": Record<string, never>;
+    "google/gemini-3.5-flash": { replacedBy: "google/gemini-3.8-flash" };
+    "google/gemini-3.7-flash": { replacedBy: "google/gemini-3.8-flash" };
+    "openai/gpt-4o-mini-transcribe": Record<string, never>;
+    "openai/gpt-4o-mini-tts": Record<string, never>;
+    "openai/gpt-4o-transcribe": Record<string, never>;
+    "openai/gpt-5.2": { replacedBy: "openai/gpt-5.6-sol" };
+    "openai/gpt-5.4-nano": { replacedBy: "openai/gpt-6-luna" };
+    "openai/gpt-5.4-pro": { replacedBy: "openai/gpt-5.5-pro" };
+  }
+  interface ModelRetirements {
+    "anthropic/claude-haiku-4-5": { replacedBy: "anthropic/claude-haiku-5-5" };
+    "anthropic/claude-haiku-4-5-20251001": { replacedBy: "anthropic/claude-haiku-5-5" };
+    "google/gemini-2.5-flash": { replacedBy: "google/gemini-3.8-flash" };
+    "google/gemini-2.5-flash-image-preview": { replacedBy: "google/gemini-2.5-flash-image" };
+    "google/gemini-2.5-flash-lite": { replacedBy: "google/gemini-3.1-flash-lite" };
+    "google/gemini-2.5-pro": { replacedBy: "google/gemini-3.8-flash" };
+    "google/gemini-3-pro-image-preview": { replacedBy: "google/gemini-3-pro-image" };
+    "google/gemini-3-pro-preview": { replacedBy: "google/gemini-3.1-pro-preview" };
+    "google/gemini-3.1-flash-image-preview": { replacedBy: "google/gemini-3.1-flash-image" };
+    "google/gemini-3.1-flash-lite-preview": { replacedBy: "google/gemini-3.1-flash-lite" };
+    "google/gemini-3.6-flash": { replacedBy: "google/gemini-3.8-flash" };
+    "google/gemini-embedding-2-preview": { replacedBy: "google/gemini-embedding-2" };
+    "openai/gpt-5": { replacedBy: "openai/gpt-6-sol" };
+    "openai/gpt-5-mini": { replacedBy: "openai/gpt-6-luna" };
+    "openai/gpt-5-nano": { replacedBy: "openai/gpt-6-luna" };
+    "openai/gpt-image-1-mini": { replacedBy: "openai/gpt-image-2.5-flare" };
   }
   interface VideoFieldsByModel {
     "google/gemini-omni-1.2-flash": ModelContract_73a1fc6a220d2b67.components["schemas"]["InteractionRequest"];

@@ -23,3 +23,17 @@ export const dropKindSchema = z.enum(DROP_KINDS);
 export function dropCreditCost(kind: DropKind): number {
   return DROP_CREDIT_COSTS[kind];
 }
+
+export function videoTrialRequest(data: { prompt: string; duration: 4 | 6 | 8; aspectRatio: "16:9" | "9:16" }) {
+  return {
+    model: "google/gemini-omni-1.2-flash" as const,
+    // The video provider rejects a separate system instruction. Keep direction in the shot prompt.
+    input: `${data.prompt}\n\nKeep the subject and setting consistent throughout. Do not add captions, logos, or watermarks unless explicitly requested.`,
+    response_format: {
+      type: "video" as const,
+      duration: `${data.duration}s` as const,
+      resolution: "720p" as const,
+      aspect_ratio: data.aspectRatio,
+    },
+  };
+}
