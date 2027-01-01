@@ -1,11 +1,22 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 
+/** Only same-site absolute paths may be used as the post-login destination. */
+function safeNext(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.length > 200) return undefined;
+  return raw;
+}
+
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { next?: string } => {
+    const next = safeNext(search["next"]);
+    return next ? { next } : {};
+  },
   head: () => ({
     meta: [
       { title: "Sign in — Build It Real" },
@@ -42,6 +53,26 @@ const GoogleG = () => (
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
+  const destination = next ?? "/dashboard";
+
+  function goToDestination() {
+    // `next` is validated above to be a same-site path.
+    navigate({ href: destination });
+  }
+
+  // Arriving back from an email-confirmation or OAuth link with a live
+  // session should land on the destination, not the sign-in form.
+  useEffect(() => {
+    let cancelled = false;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!cancelled && data.session) goToDestination();
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -54,16 +85,21 @@ function AuthPage() {
     setBusy(true);
     setMsg(null);
     if (mode === "up") {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin, data: { display_name: name.trim() } },
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth${next ? `?next=${encodeURIComponent(next)}` : ""}`,
+          data: { display_name: name.trim() },
+        },
       });
-      setMsg(error ? error.message : "Check your email to confirm your account, then sign in.");
+      if (error) setMsg(error.message);
+      else if (data.session) goToDestination();
+      else setMsg("Check your email to confirm your account, then sign in.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setMsg(error.message);
-      else navigate({ to: "/dashboard" });
+      else goToDestination();
     }
     setBusy(false);
   }
@@ -74,7 +110,7 @@ function AuthPage() {
     });
     if (r.error) return setMsg("Sign-in failed. Please try again.");
     if (r.redirected) return;
-    navigate({ to: "/dashboard" });
+    goToDestination();
   }
 
   return (

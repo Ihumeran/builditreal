@@ -18,6 +18,7 @@ export const DROPS = [
     title: "Code Studio",
     subtitle: "Software, websites & Project Command Centre",
     cost: 1,
+    status: "coming" as const,
   },
   {
     id: "embedded",
@@ -25,6 +26,7 @@ export const DROPS = [
     title: "Embedded Systems Studio",
     subtitle: "Circuits, firmware & connected hardware",
     cost: 2,
+    status: "coming" as const,
   },
   {
     id: "science",
@@ -32,6 +34,8 @@ export const DROPS = [
     title: "Virtual Science Lab",
     subtitle: "Experiment design & simulation",
     cost: 3,
+    // Interactive lab is live; AI analysis runs as a charged preview.
+    status: "live" as const,
   },
   {
     id: "creation",
@@ -39,6 +43,8 @@ export const DROPS = [
     title: "AI Creation Studio",
     subtitle: "Visuals, 3D / CAD & video explainers",
     cost: 5,
+    // CAD and Video AI previews are live in Drop Studios.
+    status: "live" as const,
   },
   {
     id: "manufacturing",
@@ -46,6 +52,7 @@ export const DROPS = [
     title: "Manufacturing & Part Finder",
     subtitle: "Components, procurement & fabrication",
     cost: 2,
+    status: "coming" as const,
   },
   {
     id: "patent",
@@ -53,6 +60,7 @@ export const DROPS = [
     title: "Patent & Impact Lab",
     subtitle: "Patent intelligence & project judging",
     cost: 3,
+    status: "coming" as const,
   },
   {
     id: "academy",
@@ -60,8 +68,19 @@ export const DROPS = [
     title: "Peer Academy & Founder Launch",
     subtitle: "Corporate bounties & builder visibility",
     cost: 1,
+    status: "coming" as const,
+  },
+  {
+    id: "anomaly",
+    month: 8,
+    title: "24/7 Anomaly Monitor",
+    subtitle: "Always-on project watch: risks, stalls & opportunities flagged early",
+    cost: 5,
+    status: "coming" as const,
   },
 ] as const;
+
+export type DropStatus = (typeof DROPS)[number]["status"];
 export function rolloverCredits(unused: number, allowance: number) {
   return Math.min(Math.max(0, Math.floor(unused)), Math.floor(Math.max(0, allowance) * 0.25));
 }

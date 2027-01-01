@@ -1,9 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { showError } from "@/lib/builder-data";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/problems")({
   head: () => ({
@@ -26,6 +28,7 @@ export const Route = createFileRoute("/problems")({
 });
 
 function Problems() {
+  const navigate = useNavigate();
   const q = useQuery({
     queryKey: ["problems"],
     queryFn: async () => {
@@ -37,6 +40,22 @@ function Problems() {
       if (error) throw error;
       return data ?? [];
     },
+  });
+  const startProject = useMutation({
+    mutationFn: async (problem: { title: string; category: string }) => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) {
+        navigate({ to: "/auth", search: { next: "/workspace" } });
+        return;
+      }
+      const { error } = await supabase
+        .from("projects")
+        .insert({ title: problem.title, category: problem.category });
+      if (error) throw error;
+      toast.success("Project started in your workspace");
+      navigate({ to: "/workspace" });
+    },
+    onError: showError,
   });
   const [text, setText] = useState("");
   const [cat, setCat] = useState("All");
@@ -98,8 +117,14 @@ function Problems() {
                 <h2 className="mt-2 font-semibold">{p.title}</h2>
                 <p className="mt-2 text-sm text-muted-foreground">{p.summary}</p>
                 <p className="mt-3 font-mono text-[11px] text-muted-foreground">{p.region}</p>
-                <Button asChild variant="outline" size="sm" className="mt-4">
-                  <Link to="/workspace">Start a project →</Link>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-4"
+                  disabled={startProject.isPending}
+                  onClick={() => startProject.mutate(p)}
+                >
+                  Start a project →
                 </Button>
               </article>
             ))}

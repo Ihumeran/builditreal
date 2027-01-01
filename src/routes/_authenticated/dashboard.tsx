@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { recordSignupCheck } from "@/lib/signup-check.functions";
+import { collectDeviceSignals } from "@/lib/signup-signals";
 import { ArrowUpRight, Blocks, Flame, Award, Wallet, Compass, Terminal, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -17,12 +18,16 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 function Dashboard() {
   const record = useServerFn(recordSignupCheck);
   useEffect(() => {
-    let device = localStorage.getItem("build-device");
-    if (!device) {
-      device = crypto.randomUUID();
-      localStorage.setItem("build-device", device);
+    try {
+      let device = localStorage.getItem("build-device");
+      if (!device) {
+        device = crypto.randomUUID();
+        localStorage.setItem("build-device", device);
+      }
+      record({ data: { device, signals: collectDeviceSignals() } }).catch(() => {});
+    } catch {
+      // Private-mode storage failures must never break the dashboard.
     }
-    record({ data: { device } }).catch(() => {});
   }, [record]);
   const qc = useQueryClient();
   const q = useQuery({

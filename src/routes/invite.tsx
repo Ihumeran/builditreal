@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +23,12 @@ export const Route = createFileRoute("/invite")({
 function Invitation() {
   const s = Route.useSearch();
   const navigate = useNavigate();
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session));
+    return () => data.subscription.unsubscribe();
+  }, []);
   const accept = useMutation({
     mutationFn: async () => {
       await currentUser();
@@ -31,7 +38,11 @@ function Invitation() {
       if (r.error) throw r.error;
     },
     onSuccess: () => {
-      toast.success("Invitation accepted. Welcome to the team!");
+      toast.success(
+        s.team
+          ? "Invitation accepted. Welcome to the team!"
+          : "Referral linked — complete a milestone to activate it.",
+      );
       if (s.team) navigate({ to: "/teams" });
     },
     onError: showError,
@@ -45,16 +56,24 @@ function Invitation() {
           : "Join a builder’s community and make your first project."}
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Button onClick={() => accept.mutate()} disabled={accept.isPending}>
-          Accept invitation
-        </Button>
-        <Button asChild variant="outline">
-          <Link to="/auth">Sign in first</Link>
-        </Button>
+        {signedIn ? (
+          <Button onClick={() => accept.mutate()} disabled={accept.isPending}>
+            Accept invitation
+          </Button>
+        ) : (
+          <Button asChild>
+            <Link to="/auth">Sign in or create account first</Link>
+          </Button>
+        )}
         <Button asChild variant="ghost">
           <Link to="/workspace">Open workspace</Link>
         </Button>
       </div>
+      {signedIn === false && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          Invitations can only be accepted while signed in with the invited account.
+        </p>
+      )}
       {accept.isSuccess && (
         <p className="mt-5 text-signal">Accepted — your account is connected.</p>
       )}
