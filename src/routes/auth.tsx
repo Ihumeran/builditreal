@@ -4,13 +4,7 @@ import { Button } from "@/components/ui/button";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-
-/** Only same-site absolute paths may be used as the post-login destination. */
-function safeNext(raw: unknown): string | undefined {
-  if (typeof raw !== "string") return undefined;
-  if (!raw.startsWith("/") || raw.startsWith("//") || raw.length > 200) return undefined;
-  return raw;
-}
+import { SOCIAL_SIGNIN_UNAVAILABLE_MESSAGE, authEmailRedirect, safeNext } from "@/lib/auth-helpers";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>): { next?: string } => {
@@ -89,7 +83,7 @@ function AuthPage() {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth${next ? `?next=${encodeURIComponent(next)}` : ""}`,
+          emailRedirectTo: authEmailRedirect(window.location.origin, next),
           data: { display_name: name.trim() },
         },
       });
@@ -108,10 +102,7 @@ function AuthPage() {
     const r = await lovable.auth.signInWithOAuth(provider, {
       redirect_uri: window.location.origin,
     });
-    if (r.error)
-      return setMsg(
-        "Social sign-in is unavailable right now. Please create your account or sign in with email and password instead.",
-      );
+    if (r.error) return setMsg(SOCIAL_SIGNIN_UNAVAILABLE_MESSAGE);
     if (r.redirected) return;
     goToDestination();
   }
