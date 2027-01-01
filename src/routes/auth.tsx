@@ -108,7 +108,10 @@ function AuthPage() {
     const r = await lovable.auth.signInWithOAuth(provider, {
       redirect_uri: window.location.origin,
     });
-    if (r.error) return setMsg("Sign-in failed. Please try again.");
+    if (r.error)
+      return setMsg(
+        "Social sign-in is unavailable right now. Please create your account or sign in with email and password instead.",
+      );
     if (r.redirected) return;
     goToDestination();
   }
