@@ -37,8 +37,9 @@ function Roadmap() {
       <p className="font-mono text-xs text-signal">BUILDING THE NEXT EIGHT MONTHS</p>
       <h1 className="mt-3 text-4xl font-bold">One ecosystem. New possibilities.</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-        I’m launching the essentials first, then adding deeper tools month by month. Trial
-        reservations are open; heavy-compute services are not live yet.
+        I’m launching the essentials first, then adding deeper tools month by month. The Science Lab
+        and AI Creation previews (3D/CAD and Video AI) are live in Drop Studios now; every other
+        drop below is Coming Soon with free trial reservations open.
       </p>
       <div className="mt-8 flex items-center gap-4 border-y border-border py-5">
         <span className="rounded border border-signal/40 bg-signal/10 px-3 py-2 font-mono text-xs text-signal">
@@ -56,6 +57,15 @@ function Roadmap() {
               className="h-auto w-full justify-start whitespace-normal border border-border p-4 text-left"
             >
               <span className="mr-3 font-mono text-xs text-signal">M0{d.month}</span>
+              <span
+                className={`mr-3 px-1.5 py-0.5 font-mono text-[10px] ${
+                  d.status === "live"
+                    ? "bg-signal text-signal-foreground"
+                    : "border border-border text-muted-foreground"
+                }`}
+              >
+                {d.status === "live" ? "LIVE" : "SOON"}
+              </span>
               <div>
                 <p className="font-semibold">{d.title}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{d.subtitle}</p>
@@ -66,7 +76,7 @@ function Roadmap() {
         <section className="self-start border-y border-border py-7">
           <Cpu className="size-10 text-signal" />
           <p className="mt-6 font-mono text-xs text-muted-foreground">
-            MONTH 0{drop.month} / IN DEVELOPMENT
+            MONTH 0{drop.month} / {drop.status === "live" ? "LIVE PREVIEW" : "COMING SOON"}
           </p>
           <h2 className="mt-3 text-3xl font-bold">{drop.title}</h2>
           <p className="mt-3 text-muted-foreground">{drop.subtitle}</p>
@@ -81,21 +91,31 @@ function Roadmap() {
             </p>
             <p className="flex gap-3">
               <Lock className="size-4 text-muted-foreground" />
-              Full exports and renders require a paid plan at release
+              {drop.status === "live"
+                ? "Previews spend trial credits per attempt; full exports open at release"
+                : "Nothing runs yet — reserving costs no credits"}
             </p>
           </div>
-          <Button className="mt-8" onClick={() => reserve.mutate()} disabled={reserve.isPending}>
-            Reserve free trial
-            <ArrowUpRight />
-          </Button>
-          <Button asChild variant="outline" className="mt-3">
-            <Link to="/studios">Open live studios (3D/CAD, Video, Science)</Link>
-          </Button>
+          {drop.status === "live" ? (
+            <Button asChild className="mt-8">
+              <Link to="/studios">
+                Open the live {drop.id === "science" ? "Science Lab" : "Creation Studio"} preview
+                <ArrowUpRight />
+              </Link>
+            </Button>
+          ) : (
+            <Button className="mt-8" onClick={() => reserve.mutate()} disabled={reserve.isPending}>
+              Reserve free trial
+              <ArrowUpRight />
+            </Button>
+          )}
           <Button asChild variant="ghost" className="mt-3">
             <Link to="/pricing">Explore plans</Link>
           </Button>
           <p className="mt-4 text-xs text-muted-foreground">
-            No render runs and no credits are spent by reserving.
+            {drop.status === "live"
+              ? "Previews are charged per attempt (see Drop Studios). No payment is taken."
+              : "No render runs and no credits are spent by reserving."}
           </p>
         </section>
       </div>

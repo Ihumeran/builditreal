@@ -11,7 +11,12 @@ describe("platform credit rules", () => {
     expect(trialActive(start, Date.parse("2026-12-13T00:00:00Z"))).toBe(false);
   });
   it("keeps monthly previews between one and five credits", () => {
-    expect(DROPS.map((d) => d.month)).toEqual([2, 3, 4, 5, 6, 7, 8]);
+    expect(Array.from(new Set(DROPS.map((d) => d.month))).sort()).toEqual([2, 3, 4, 5, 6, 7, 8]);
+    // Science Lab and AI Creation (CAD/Video) previews are live; the rest
+    // must stay gated as Coming Soon until their services ship.
+    expect(DROPS.find((d) => d.id === "science")?.status).toBe("live");
+    expect(DROPS.find((d) => d.id === "creation")?.status).toBe("live");
+    expect(DROPS.find((d) => d.id === "anomaly")?.status).toBe("coming");
     for (const d of DROPS) {
       expect(d.cost).toBeGreaterThanOrEqual(1);
       expect(d.cost).toBeLessThanOrEqual(5);

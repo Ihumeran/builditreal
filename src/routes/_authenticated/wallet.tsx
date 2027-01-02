@@ -4,6 +4,10 @@ import { Wallet as WalletIcon, Copy, Moon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { initializeBuilder, currentUser, showError } from "@/lib/builder-data";
+import { useServerFn } from "@tanstack/react-start";
+import { getMySignupCheck } from "@/lib/signup-check.functions";
+import { invitesToNextMilestone } from "@/lib/credits";
+import { HIBERNATE } from "@/lib/plans";
 import { pageHead, trialActive } from "@/lib/platform";
 import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated/wallet")({
@@ -13,6 +17,7 @@ export const Route = createFileRoute("/_authenticated/wallet")({
 });
 function Wallet() {
   const qc = useQueryClient();
+  const loadSignupCheck = useServerFn(getMySignupCheck);
   const q = useQuery({
     queryKey: ["wallet"],
     queryFn: async () => {
@@ -26,12 +31,14 @@ function Wallet() {
       ]);
       const error = w.error ?? e.error ?? r.error ?? s.error;
       if (error) throw error;
+      const signupCheck = await loadSignupCheck().catch(() => null);
       return {
         user,
         wallet: w.data,
         events: e.data ?? [],
         referrals: r.data ?? [],
         settings: s.data,
+        signupCheck,
       };
     },
   });
@@ -51,10 +58,20 @@ function Wallet() {
   if (q.isError) return <p className="p-10">Could not load wallet.</p>;
   const d = q.data;
   const verified = d.referrals.filter((r) => r.verified_at).length;
+  const barsFilled = verified > 0 && verified % 4 === 0 ? 4 : verified % 4;
   return (
     <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
       <p className="font-mono text-xs text-signal">CREDITS / BUILDER ECONOMY</p>
       <h1 className="mt-3 text-4xl font-bold">My credit wallet</h1>
+      {d.signupCheck?.status === "review" && (
+        <div className="mt-6 border border-amber-500/50 bg-amber-500/10 p-5 text-sm" role="alert">
+          <strong>Account under review.</strong>{" "}
+          {d.signupCheck.reason ?? "We flagged duplicate signup signals on this account."} Credit
+          spending is paused while we check — your projects, profile and the free Idea Giver and
+          Researcher tools keep working. If this is a shared school or family device, no action is
+          needed: reviews are cleared manually.
+        </div>
+      )}
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <section className="border-y border-border py-7">
           <WalletIcon className="text-signal" />
@@ -73,7 +90,8 @@ function Wallet() {
             {d.settings?.hibernate ? "Resume building" : "Enable Hibernate Mode"}
           </Button>
           <p className="mt-3 text-xs text-muted-foreground">
-            Hibernate saves your preference; it does not pause the trial clock or any billing.
+            Hibernate Mode is planned at ${HIBERNATE.monthlyUsd}/mo (not charged yet). For now this
+            saves your preference and hides your public profile; it does not pause the trial clock.
           </p>
         </section>
         <section className="border-y border-border py-7">
@@ -90,9 +108,13 @@ function Wallet() {
           </p>
           <div className="mt-4 grid grid-cols-4 gap-2">
             {[0, 1, 2, 3].map((n) => (
-              <div key={n} className={`h-2 ${n < verified % 4 ? "bg-signal" : "bg-muted"}`} />
+              <div key={n} className={`h-2 ${n < barsFilled ? "bg-signal" : "bg-muted"}`} />
             ))}
           </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {invitesToNextMilestone(verified)} more verified invitee
+            {invitesToNextMilestone(verified) === 1 ? "" : "s"} to your next 10 credits.
+          </p>
           <Button
             className="mt-6"
             variant="outline"

@@ -340,6 +340,7 @@ export type Database = {
           created_at: string
           id: string
           reason: string
+          refunded_at: string | null
           user_id: string
         }
         ComputedFields: never
@@ -348,6 +349,7 @@ export type Database = {
           created_at?: string
           id?: string
           reason: string
+          refunded_at?: string | null
           user_id: string
         }
         Update: {
@@ -355,6 +357,7 @@ export type Database = {
           created_at?: string
           id?: string
           reason?: string
+          refunded_at?: string | null
           user_id?: string
         }
         Relationships: []
@@ -369,6 +372,7 @@ export type Database = {
           progress: number
           prompt: string
           provider_job_id: string | null
+          refunded_at: string | null
           result: Json | null
           status: string
           updated_at: string
@@ -384,6 +388,7 @@ export type Database = {
           progress?: number
           prompt: string
           provider_job_id?: string | null
+          refunded_at?: string | null
           result?: Json | null
           status?: string
           updated_at?: string
@@ -398,6 +403,7 @@ export type Database = {
           progress?: number
           prompt?: string
           provider_job_id?: string | null
+          refunded_at?: string | null
           result?: Json | null
           status?: string
           updated_at?: string
@@ -426,6 +432,7 @@ export type Database = {
       }
       ecosystem_requests: {
         Row: {
+          amount_usd: number | null
           created_at: string
           details: string
           id: string
@@ -436,6 +443,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          amount_usd?: number | null
           created_at?: string
           details: string
           id?: string
@@ -445,12 +453,35 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          amount_usd?: number | null
           created_at?: string
           details?: string
           id?: string
           kind?: string
           status?: string
           title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      free_ai_calls: {
+        Row: {
+          created_at: string
+          id: string
+          tool: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          tool: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          tool?: string
           user_id?: string
         }
         Relationships: []
@@ -533,6 +564,58 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_waitlist: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          plan_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          plan_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          plan_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      post_votes: {
+        Row: {
+          created_at: string
+          post_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          post_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_votes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "build_posts"
             referencedColumns: ["id"]
           },
         ]
@@ -642,6 +725,9 @@ export type Database = {
           device_hash: string
           id: string
           network_hash: string
+          review_reason: string | null
+          signals_hash: string
+          status: string
           user_id: string
         }
         ComputedFields: never
@@ -650,6 +736,9 @@ export type Database = {
           device_hash: string
           id?: string
           network_hash: string
+          review_reason?: string | null
+          signals_hash?: string
+          status?: string
           user_id: string
         }
         Update: {
@@ -657,6 +746,9 @@ export type Database = {
           device_hash?: string
           id?: string
           network_hash?: string
+          review_reason?: string | null
+          signals_hash?: string
+          status?: string
           user_id?: string
         }
         Relationships: []
@@ -720,7 +812,17 @@ export type Database = {
       }
       initialize_builder: { Args: { ref_code?: string }; Returns: undefined }
       is_public_builder: { Args: { _user_id: string }; Returns: boolean }
-      spend_builder_credit: { Args: { tool_name: string }; Returns: undefined }
+      spend_builder_credit: { Args: { tool_name: string }; Returns: string }
+      begin_free_ai_call: { Args: { tool_name: string }; Returns: undefined }
+      refund_credit_event: { Args: { event_id: string }; Returns: boolean }
+      refund_drop_job: { Args: { job_id: string }; Returns: boolean }
+      post_kudos: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          kudos: number
+          post_id: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

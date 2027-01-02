@@ -79,10 +79,51 @@ function Owner() {
           { n: d.projects, l: "Projects" },
           { n: d.posts, l: "Build moments" },
           { n: d.checks, l: "Signup checks" },
+          { n: d.signups30d, l: "New trials (30d)" },
+          { n: d.dropJobs30d, l: "Drop jobs (30d)" },
+          { n: d.failedJobs, l: "Failed AI jobs" },
+          { n: d.flagged.length, l: "Flagged trials in review" },
         ].map((x) => (
           <div key={x.l} className="border border-border bg-card p-6">
             <p className="text-3xl font-bold">{x.n}</p>
             <p className="mt-2 text-xs text-muted-foreground">{x.l}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-4 text-sm text-muted-foreground">
+        Credit burn (30d): {d.creditBurn30d} credits · Refunds (30d): +{d.refunds30d}
+      </p>
+      <h2 className="mt-10 text-xl font-bold">Flagged trials (signup review)</h2>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Duplicate-device/network signals only — review manually, never auto-ban. Clear a flag in the
+        database (status = 'clear') once verified.
+      </p>
+      <div className="mt-4 divide-y divide-border">
+        {d.flagged.length === 0 && (
+          <p className="py-4 text-sm text-muted-foreground">No accounts currently flagged.</p>
+        )}
+        {d.flagged.map((f) => (
+          <div key={f.user_id} className="py-4 text-sm">
+            <p>
+              <span className="font-mono text-xs">{f.user_id}</span> ·{" "}
+              {new Date(f.created_at).toLocaleString()}
+            </p>
+            <p className="mt-1 text-muted-foreground">{f.review_reason ?? "Under review"}</p>
+          </div>
+        ))}
+      </div>
+      <h2 className="mt-10 text-xl font-bold">Recent failed AI jobs</h2>
+      <div className="mt-4 divide-y divide-border">
+        {d.recentFailures.length === 0 && (
+          <p className="py-4 text-sm text-muted-foreground">No failed jobs recorded.</p>
+        )}
+        {d.recentFailures.map((f) => (
+          <div key={f.id} className="flex flex-wrap justify-between gap-3 py-4 text-sm">
+            <span>
+              <span className="font-mono text-xs uppercase text-signal">{f.kind}</span>{" "}
+              {new Date(f.created_at).toLocaleString()}
+            </span>
+            <span className="text-muted-foreground">{f.error ?? "Failed"}</span>
           </div>
         ))}
       </div>
@@ -104,6 +145,16 @@ function Owner() {
               {r.kind} · {r.status}
             </p>
             <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{r.details}</p>
+            {r.amount_usd != null && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Amount: ${Number(r.amount_usd).toFixed(2)}
+                {r.kind === "sponsor"
+                  ? ` · 10% platform fee: $${(Number(r.amount_usd) * 0.1).toFixed(2)}`
+                  : r.kind === "template"
+                    ? ` · creator 70%: $${(Number(r.amount_usd) * 0.7).toFixed(2)}`
+                    : ""}
+              </p>
+            )}
             <div className="mt-3 flex gap-2">
               <Button
                 size="sm"

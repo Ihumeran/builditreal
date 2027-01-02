@@ -37,8 +37,9 @@ function Playground() {
       <p className="font-mono text-xs uppercase tracking-widest text-signal">Launch-Day AI</p>
       <h1 className="mt-2 text-4xl font-bold">AI Suite</h1>
       <p className="mt-3 text-sm text-muted-foreground">
-        Sign in to use live assistants. Idea Giver and Researcher are free; the other tools use 1
-        trial credit per attempt.
+        Sign in to use live assistants. Idea Giver and Researcher are free with a fair-use daily
+        limit; the other tools use 1 trial credit per attempt. Failed attempts are refunded — you'll
+        never be charged for an answer you didn't get.
       </p>
       <div className="mt-8 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <div className="flex gap-2 overflow-x-auto lg:flex-col">
@@ -87,7 +88,9 @@ function Playground() {
           </form>
           {m.isError && (
             <p className="mt-4 text-sm text-destructive">
-              Sign in before generating an answer.{" "}
+              {m.error?.message?.includes("Unauthorized") || m.error?.message?.includes("Sign in")
+                ? "Sign in before generating an answer. "
+                : "Something went wrong generating that answer. "}
               <Link to="/auth" className="underline">
                 Open sign in
               </Link>
@@ -106,11 +109,18 @@ function Playground() {
               </div>
               {m.data.sources.length > 0 && (
                 <div className="mt-4 border-t border-border pt-3">
-                  <p className="mb-2 font-mono text-[11px] uppercase text-muted-foreground">Sources</p>
+                  <p className="mb-2 font-mono text-[11px] uppercase text-muted-foreground">
+                    Sources
+                  </p>
                   <ol className="list-decimal space-y-1 pl-5 text-sm">
                     {m.data.sources.map((s) => (
                       <li key={s.url} className="min-w-0 break-words">
-                        <a href={s.url} target="_blank" rel="noreferrer" className="text-signal underline">
+                        <a
+                          href={s.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-signal underline"
+                        >
                           {s.title}
                         </a>
                       </li>

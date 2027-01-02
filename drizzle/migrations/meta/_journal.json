@@ -71,6 +71,20 @@
       "when": 1796913795309,
       "tag": "0009_team_challenges_and_roster",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798366746778,
+      "tag": "0010_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798369935475,
+      "tag": "0011_waitlist_and_video_provider_grant",
+      "breakpoints": true
     }
   ]
 }
