@@ -8,13 +8,14 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { SiteNav } from "../components/site/SiteNav";
 import { SiteFooter } from "../components/site/SiteFooter";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AppAuthProvider, useAppAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -134,29 +135,44 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function RootComponent() {
+/** Replaces the old Supabase onAuthStateChange sync: invalidate router/queries when Clerk sign-in state flips. */
+function AuthInvalidator() {
+  const { isLoaded, isSignedIn } = useAppAuth();
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const prev = useRef<boolean | null>(null);
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+    if (!isLoaded) return;
+    if (prev.current === null) {
+      prev.current = isSignedIn;
+      return;
+    }
+    if (prev.current !== isSignedIn) {
+      prev.current = isSignedIn;
       router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
-    });
-    return () => data.subscription.unsubscribe();
-  }, [router, queryClient]);
+      if (isSignedIn) queryClient.invalidateQueries();
+    }
+  }, [isLoaded, isSignedIn, router, queryClient]);
+  return null;
+}
+
+function RootComponent() {
+  const { queryClient } = Route.useRouteContext();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
-        <SiteNav />
-        <main className="flex-1">
-          <Outlet />
-        </main>
-        <SiteFooter />
-        <Toaster />
-      </div>
-    </QueryClientProvider>
+    <AppAuthProvider>
+      <AuthInvalidator />
+      <QueryClientProvider client={queryClient}>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
+          <SiteNav />
+          <main className="flex-1">
+            <Outlet />
+          </main>
+          <SiteFooter />
+          <Toaster />
+        </div>
+      </QueryClientProvider>
+    </AppAuthProvider>
   );
 }

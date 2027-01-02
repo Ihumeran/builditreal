@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/lib/clerk-middleware";
 import { z } from "zod";
 import { classifyDuplicateSignup, type SignupReviewStatus } from "./signup-signals";
 
@@ -34,7 +34,7 @@ function clientIp(): string {
 }
 
 export const recordSignupCheck = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .inputValidator((v) =>
     z
       .object({
@@ -100,7 +100,7 @@ export const recordSignupCheck = createServerFn({ method: "POST" })
 
 /** The signed-in user's own review state, for wallet/dashboard banners. */
 export const getMySignupCheck = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }): Promise<{ status: SignupReviewStatus; reason: string | null }> => {
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

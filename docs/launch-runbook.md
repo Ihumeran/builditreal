@@ -167,3 +167,38 @@ Reset: `update public.signup_checks set status='clear', review_reason=null where
 - Wallet shows no review banner ever → `SIGNUP_CHECK_HASH_SECRET` missing.
 - Rollback: migrations are additive (new tables/columns/functions); redeploy
   the previous build. Do not edit applied migration files — add a new one.
+
+## Clerk auth (added after migration 0012)
+
+Auth is Clerk; Supabase only stores data. Identity in Postgres is the
+Clerk user id (JWT `sub`, text) via `public.app_user_id()`, and the
+email-verification gate reads the JWT `email_verified` claim via
+`public.app_email_verified()` (fails closed when absent).
+
+### Clerk dashboard (dashboard.clerk.com)
+1. Create/select the Build It Real application.
+2. Authentication → enable Email and, if wanted, Google/Apple social.
+3. JWT Templates → New template named exactly `supabase` with claims:
+   - `email` = the user's primary email address
+     (template expression for `user.primary_email_address.email_address`)
+   - `email_verified` = the primary email's verification status
+     (must read `verified` — or boolean true — after the user verifies)
+   - optional `name` for display names (`initialize_builder` falls back
+     to the email prefix when absent).
+4. Copy the publishable key (`VITE_CLERK_PUBLISHABLE_KEY`, public) and
+   secret key (`CLERK_SECRET_KEY`, server-only) into hosting secrets.
+
+### Supabase dashboard (Mmaaz project)
+1. Authentication → Sign In / Providers (third-party auth): register
+   Clerk as an auth provider and paste Clerk's JWKS URL
+   (`https://<your-clerk-frontend-api>/.well-known/jwks.json`).
+2. Authentication → URL Configuration: `https://*.lovable.app/**` and
+   the production origin are already allowlisted; Clerk handles auth
+   emails now (Supabase SMTP is no longer needed for auth).
+3. Until the two steps above are done, signed-in requests are rejected
+   by design (fail-closed) while public pages keep working.
+
+### Owner access
+`initialize_builder` grants the `admin` role automatically when a
+verified JWT email equals mohammedmaaz.quadri@gmail.com — sign in with
+that exact email in Clerk and owner access is restored on first load.

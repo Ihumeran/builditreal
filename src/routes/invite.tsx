@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { useAppAuth } from "@/lib/auth-context";
 import { currentUser, showError } from "@/lib/builder-data";
 import { pageHead } from "@/lib/platform";
 import { toast } from "sonner";
@@ -23,12 +24,8 @@ export const Route = createFileRoute("/invite")({
 function Invitation() {
   const s = Route.useSearch();
   const navigate = useNavigate();
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user));
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session));
-    return () => data.subscription.unsubscribe();
-  }, []);
+  const { isLoaded, isSignedIn } = useAppAuth();
+  const signedIn = isLoaded ? isSignedIn : null;
   const accept = useMutation({
     mutationFn: async () => {
       await currentUser();

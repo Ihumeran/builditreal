@@ -23,10 +23,9 @@ export function authEmailRedirect(origin: string, next?: string | null): string 
 }
 
 /**
- * Shown when brokered OAuth (Google/Lovable) is unavailable — e.g. no
- * OAuth provider is configured on the auth backend. Email/password is
- * the always-verified path, so the message routes people there instead
- * of dead-ending.
+ * Shown on /auth when Clerk is not configured on the host yet (no
+ * VITE_CLERK_PUBLISHABLE_KEY). Honest configuration state instead of a
+ * dead form — public pages keep working meanwhile.
  */
-export const SOCIAL_SIGNIN_UNAVAILABLE_MESSAGE =
-  "Social sign-in is unavailable right now. Please create your account or sign in with email and password instead.";
+export const AUTH_NOT_CONFIGURED_MESSAGE =
+  "Sign-in is being configured for Build It Real. Please check back shortly — you can still browse the Challenge Atlas and plans in the meantime.";

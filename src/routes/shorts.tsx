@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { CHANNELS, pageHead } from "@/lib/platform";
 import { currentUser, showError, uploadEvidence, openEvidence } from "@/lib/builder-data";
 import { supabase } from "@/integrations/supabase/client";
+import { clerkUserIdFromToken, getClerkToken } from "@/lib/clerk-token";
 import { toast } from "sonner";
 import { z } from "zod";
 export const Route = createFileRoute("/shorts")({
@@ -44,8 +45,8 @@ function Shorts() {
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;
-      const { data: a } = await supabase.auth.getUser();
-      const f = a.user ? await supabase.from("builder_follows").select("following_id") : null;
+      const me = clerkUserIdFromToken(await getClerkToken());
+      const f = me ? await supabase.from("builder_follows").select("following_id") : null;
       // Kudos counts + my own votes. Tolerated to be empty until migration
       // 0010 is applied so the feed never breaks because of the widgets.
       const kudosRes = await supabase.rpc("post_kudos");
@@ -53,13 +54,13 @@ function Shorts() {
       if (!kudosRes.error)
         for (const row of kudosRes.data ?? []) kudos[row.post_id] = Number(row.kudos);
       let myVotes: string[] = [];
-      if (a.user) {
-        const v = await supabase.from("post_votes").select("post_id").eq("user_id", a.user.id);
+      if (me) {
+        const v = await supabase.from("post_votes").select("post_id").eq("user_id", me);
         if (!v.error) myVotes = (v.data ?? []).map((x) => x.post_id);
       }
       return {
         posts: data ?? [],
-        user: a.user,
+        user: me ? { id: me } : null,
         following: f?.data?.map((x) => x.following_id) ?? [],
         kudos,
         myVotes,

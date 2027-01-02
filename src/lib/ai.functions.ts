@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { AI_TOOL_IDS, AI_TOOLS } from "./ai-tools";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/lib/clerk-middleware";
 import {
   SYSTEM_PROMPTS,
   TEXT_MAX_OUTPUT_TOKENS,
@@ -21,7 +21,7 @@ function debitErrorMessage(message: string): string {
 }
 
 export const runAiTool = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .inputValidator((d) =>
     z.object({ tool: z.enum(AI_TOOL_IDS), input: z.string().min(1).max(4000) }).parse(d),
   )

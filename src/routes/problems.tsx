@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { showError } from "@/lib/builder-data";
 import { supabase } from "@/integrations/supabase/client";
+import { clerkUserIdFromToken, getClerkToken } from "@/lib/clerk-token";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/problems")({
@@ -43,8 +44,8 @@ function Problems() {
   });
   const startProject = useMutation({
     mutationFn: async (problem: { title: string; category: string }) => {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) {
+      const userId = clerkUserIdFromToken(await getClerkToken());
+      if (!userId) {
         navigate({ to: "/auth", search: { next: "/workspace" } });
         return;
       }

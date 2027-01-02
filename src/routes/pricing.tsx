@@ -19,6 +19,7 @@ import {
   type WaitlistPlanId,
 } from "@/lib/plans";
 import { isDuplicateJoinError, withJoined } from "@/lib/waitlist";
+import { useAppAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/pricing")({
   head: () =>
@@ -30,35 +31,34 @@ function Pricing() {
   const navigate = useNavigate();
   const [joined, setJoined] = useState<string[]>([]);
   // Returning signed-in users see their existing waitlist joins (own-row RLS).
+  const appAuth = useAppAuth();
   useEffect(() => {
+    if (!appAuth.userId) return;
     let cancelled = false;
     (async () => {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user || cancelled) return;
       const { data } = await supabase
         .from("plan_waitlist")
         .select("plan_id")
-        .eq("user_id", auth.user.id);
+        .eq("user_id", appAuth.userId as string);
       if (!cancelled && data) setJoined(data.map((r) => r.plan_id as string));
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [appAuth.userId]);
   // Annual-first: the toggle defaults to annual (two months free).
   const [annual, setAnnual] = useState(true);
   const [region, setRegion] = useState<(typeof PPP_REGIONS)[number]>(PPP_REGIONS[0]);
 
   const waitlist = useMutation({
     mutationFn: async (planId: WaitlistPlanId) => {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) {
+      if (!appAuth.userId) {
         navigate({ to: "/auth", search: { next: "/pricing" } });
         return;
       }
       const { error } = await supabase
         .from("plan_waitlist")
-        .insert({ plan_id: planId, user_id: auth.user.id, email: auth.user.email ?? null });
+        .insert({ plan_id: planId, user_id: appAuth.userId, email: appAuth.email });
       if (error) {
         // Already joined (unique user+plan): success state, not an error.
         if (isDuplicateJoinError(error)) {

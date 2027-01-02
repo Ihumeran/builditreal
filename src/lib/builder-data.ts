@@ -1,9 +1,13 @@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { clerkUserIdFromToken, decodeJwtPayload, getClerkToken } from "./clerk-token";
 export async function currentUser() {
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) throw new Error("Sign in to continue.");
-  return data.user;
+  const token = await getClerkToken();
+  const id = clerkUserIdFromToken(token);
+  if (!id) throw new Error("Sign in to continue.");
+  const payload = token ? decodeJwtPayload(token) : null;
+  const email = typeof payload?.["email"] === "string" ? payload["email"] : undefined;
+  return { id, email };
 }
 export async function initializeBuilder() {
   const { error } = await supabase.rpc("initialize_builder", {});

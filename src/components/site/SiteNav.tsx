@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
+import { useAppAuth } from "@/lib/auth-context";
 import { Menu, X, ArrowUpRight, Blocks } from "lucide-react";
 import { Button } from "@/components/ui/button";
 const links = [
@@ -16,18 +16,14 @@ const links = [
 ] as const;
 export function SiteNav() {
   const [open, setOpen] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
+  const auth = useAppAuth();
+  const signedIn = auth.isSignedIn;
   const qc = useQueryClient();
   const navigate = useNavigate();
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSignedIn(!!s));
-    return () => data.subscription.unsubscribe();
-  }, []);
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
-    await supabase.auth.signOut();
+    await auth.signOut();
     navigate({ to: "/auth", replace: true });
   }
   return (

@@ -1,10 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { SignIn, SignUp } from "@clerk/clerk-react";
 import { Button } from "@/components/ui/button";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
-import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
-import { SOCIAL_SIGNIN_UNAVAILABLE_MESSAGE, authEmailRedirect, safeNext } from "@/lib/auth-helpers";
+import { AUTH_NOT_CONFIGURED_MESSAGE, safeNext } from "@/lib/auth-helpers";
+import { useAppAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>): { next?: string } => {
@@ -24,88 +23,26 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-const GoogleG = () => (
-  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
-    <path
-      fill="#4285F4"
-      d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
-    />
-    <path
-      fill="#34A853"
-      d="M12 24c3.24 0 5.95-1.08 7.930-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
-    />
-    <path
-      fill="#FBBC05"
-      d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.760 1.29 5.38l3.98-3.09z"
-    />
-    <path
-      fill="#EA4335"
-      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.240 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
-    />
-  </svg>
-);
-
+/**
+ * Auth is handled by Clerk (see lib/auth-context.tsx). Email
+ * confirmation + auth emails live in Clerk now — Supabase SMTP is no
+ * longer involved. `next` keeps its same-site-only validation, and a
+ * completed Clerk session forwards to the destination below.
+ */
 function AuthPage() {
   const navigate = useNavigate();
   const { next } = Route.useSearch();
   const destination = next ?? "/dashboard";
-
-  function goToDestination() {
-    // `next` is validated above to be a same-site path.
-    navigate({ href: destination });
-  }
+  const auth = useAppAuth();
+  const [mode, setMode] = useState<"in" | "up">("in");
 
   // Arriving back from an email-confirmation or OAuth link with a live
-  // session should land on the destination, not the sign-in form.
+  // Clerk session should land on the destination, not the sign-in form.
   useEffect(() => {
-    let cancelled = false;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!cancelled && data.session) goToDestination();
-    });
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const [mode, setMode] = useState<"in" | "up">("in");
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
-  const [password, setPassword] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setMsg(null);
-    if (mode === "up") {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: authEmailRedirect(window.location.origin, next),
-          data: { display_name: name.trim() },
-        },
-      });
-      if (error) setMsg(error.message);
-      else if (data.session) goToDestination();
-      else setMsg("Check your email to confirm your account, then sign in.");
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setMsg(error.message);
-      else goToDestination();
+    if (auth.isLoaded && auth.isSignedIn) {
+      navigate({ href: destination });
     }
-    setBusy(false);
-  }
-
-  async function social(provider: "google" | "lovable") {
-    const r = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin,
-    });
-    if (r.error) return setMsg(SOCIAL_SIGNIN_UNAVAILABLE_MESSAGE);
-    if (r.redirected) return;
-    goToDestination();
-  }
+  }, [auth.isLoaded, auth.isSignedIn, destination, navigate]);
 
   return (
     <div className="bg-blueprint flex min-h-[70vh] items-center justify-center px-4 py-16">
@@ -114,73 +51,27 @@ function AuthPage() {
         <p className="mt-1 text-sm text-muted-foreground">
           Save projects, streaks and certificates.
         </p>
-        <div className="mt-6 space-y-2">
+        {!auth.configured ? (
+          <p className="mt-6 text-sm">{AUTH_NOT_CONFIGURED_MESSAGE}</p>
+        ) : !auth.isLoaded ? (
+          <p className="mt-6 text-sm text-muted-foreground">Loading…</p>
+        ) : mode === "in" ? (
+          <div className="mt-6">
+            <SignIn routing="virtual" fallbackRedirectUrl={destination} />
+          </div>
+        ) : (
+          <div className="mt-6">
+            <SignUp routing="virtual" fallbackRedirectUrl={destination} />
+          </div>
+        )}
+        {auth.configured && (
           <Button
-            type="button"
-            onClick={() => social("google")}
-            variant="outline"
-            className="h-10 w-full"
+            onClick={() => setMode(mode === "in" ? "up" : "in")}
+            className="mt-4 text-sm underline"
           >
-            <GoogleG /> Continue with Google
+            {mode === "in" ? "New here? Create an account" : "Have an account? Sign in"}
           </Button>
-          <Button
-            type="button"
-            onClick={() => social("lovable")}
-            variant="outline"
-            className="h-10 w-full"
-          >
-            <LovableMark className="size-[18px]" /> Continue with Lovable
-          </Button>
-        </div>
-        <p className="my-4 text-center font-mono text-xs text-muted-foreground">or</p>
-        <form onSubmit={submit} className="space-y-3">
-          {mode === "up" && (
-            <label className="block text-sm">
-              Display name
-              <input
-                required
-                maxLength={80}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full border border-input bg-background p-2"
-              />
-            </label>
-          )}
-          <label className="block text-sm">
-            Email
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full border border-input bg-background p-2"
-            />
-          </label>
-          <label className="block text-sm">
-            Password
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full border border-input bg-background p-2"
-            />
-          </label>
-          <Button
-            disabled={busy}
-            className="w-full bg-signal py-2 font-semibold text-signal-foreground disabled:opacity-50"
-          >
-            {mode === "in" ? "Sign in" : "Sign up"}
-          </Button>
-        </form>
-        {msg && <p className="mt-3 text-sm">{msg}</p>}
-        <Button
-          onClick={() => setMode(mode === "in" ? "up" : "in")}
-          className="mt-4 text-sm underline"
-        >
-          {mode === "in" ? "New here? Create an account" : "Have an account? Sign in"}
-        </Button>
+        )}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Award, Flame, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { clerkUserIdFromToken, getClerkToken } from "@/lib/clerk-token";
 import { Button } from "@/components/ui/button";
 import { ProjectDetails } from "@/components/site/ProjectDetails";
 import { initializeBuilder, currentUser, showError } from "@/lib/builder-data";
@@ -31,17 +32,13 @@ const DEFAULT_STEPS = ["Pick a problem", "Research it", "Write the spec", "Build
 
 async function loadWorkspace() {
   await initializeBuilder();
-  const { data: auth } = await supabase.auth.getUser();
+  const uid = clerkUserIdFromToken(await getClerkToken()) ?? "";
   const [p, m, a, c, pr] = await Promise.all([
     supabase.from("projects").select("*").order("created_at"),
     supabase.from("milestones").select("*").order("position"),
     supabase.from("activity_days").select("day"),
     supabase.from("certificates").select("*").order("issued_at", { ascending: false }),
-    supabase
-      .from("profiles")
-      .select("display_name")
-      .eq("id", auth.user?.id ?? "")
-      .maybeSingle(),
+    supabase.from("profiles").select("display_name").eq("id", uid).maybeSingle(),
   ]);
   const err = p.error ?? m.error ?? a.error ?? c.error ?? pr.error;
   if (err) throw err;
@@ -50,7 +47,7 @@ async function loadWorkspace() {
     milestones: m.data ?? [],
     days: (a.data ?? []).map((d) => d.day),
     certificates: c.data ?? [],
-    userId: auth.user?.id ?? "",
+    userId: uid ?? "",
     displayName: pr.data?.display_name ?? "",
   };
 }

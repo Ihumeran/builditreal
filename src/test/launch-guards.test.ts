@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SOCIAL_SIGNIN_UNAVAILABLE_MESSAGE, authEmailRedirect, safeNext } from "@/lib/auth-helpers";
+import { AUTH_NOT_CONFIGURED_MESSAGE, authEmailRedirect, safeNext } from "@/lib/auth-helpers";
 import { isDuplicateJoinError, withJoined } from "@/lib/waitlist";
 import { DROPS } from "@/lib/platform";
 
@@ -53,9 +53,9 @@ describe("authEmailRedirect — confirmation always lands on /auth of the curren
 });
 
 describe("OAuth fallback messaging", () => {
-  it("routes users to the always-available email/password path", () => {
-    expect(SOCIAL_SIGNIN_UNAVAILABLE_MESSAGE).toContain("email and password");
-    expect(SOCIAL_SIGNIN_UNAVAILABLE_MESSAGE.length).toBeGreaterThan(20);
+  it("honestly reports unconfigured sign-in", () => {
+    expect(AUTH_NOT_CONFIGURED_MESSAGE).toContain("being configured");
+    expect(AUTH_NOT_CONFIGURED_MESSAGE.length).toBeGreaterThan(20);
   });
 });
 

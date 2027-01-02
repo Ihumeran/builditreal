@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireClerkAuth } from "@/lib/clerk-middleware";
 import { cadJsonSchema, cadSpecSchema } from "./cad";
 import {
   CAD_MAX_OUTPUT_TOKENS,
@@ -51,7 +51,7 @@ async function collectText(stream: AsyncIterable<unknown>): Promise<string> {
 }
 
 export const getDropStudio = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .handler(async ({ context }) => {
     const initialized = await context.supabase.rpc("initialize_builder", {});
     if (initialized.error) throw new Error("Your trial wallet could not be opened.");
@@ -69,7 +69,7 @@ export const getDropStudio = createServerFn({ method: "POST" })
   });
 
 export const generateCad = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .inputValidator((data) => z.object({ prompt: z.string().trim().min(8).max(2000) }).parse(data))
   .handler(async ({ data, context }) => {
     const started = await context.supabase.rpc("begin_drop_job", {
@@ -131,7 +131,7 @@ export const generateCad = createServerFn({ method: "POST" })
   });
 
 export const analyzeScience = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .inputValidator((data) => z.object({ experiment: scienceInputSchema }).parse(data))
   .handler(async ({ data, context }) => {
     const calculated = simulateExperiment(data.experiment);
@@ -195,7 +195,7 @@ export const analyzeScience = createServerFn({ method: "POST" })
   });
 
 export const startVideo = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .inputValidator((data) =>
     z
       .object({
@@ -287,7 +287,7 @@ const remoteVideoSchema = z.object({
 });
 
 export const pollVideo = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireClerkAuth])
   .inputValidator((data) => z.object({ jobId: z.string().uuid() }).parse(data))
   .handler(async ({ data, context }) => {
     const found = await context.supabase
